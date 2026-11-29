@@ -1,0 +1,16 @@
+{
+  "approval_id": "APR-DEMO-001",
+  "execution_id": "EXE-DEMO-001",
+  "business_profile_id": "BP-001",
+  "verdict": "APROBADO",
+  "score": 94,
+  "content_hash": "sha256:e1ef9c43c01ae412a398cd6bc014f6f2508cd984d0b16b16811a44739dcbc1b6",
+  "asset_url": "https://picsum.photos/seed/agpub/1080/1080",
+  "caption": "🔥 Liquidación de ropa deportiva este fin de semana.\nHasta 20% de descuento en prendas seleccionadas.\nVisita nuestra tienda y entrena con estilo.\n#RetailVenture #Deporte #Liquidacion",
+  "alt_text": "Pieza gráfica con fondo degradado oscuro y rojo, texto 'Liquidación deportiva' y la promoción 'Hasta 20% off'.",
+  "asset_sha256": null,
+  "audit_agent_id": "AG-AUD",
+  "audit_agent_version": "1.0.0",
+  "approved_at": "2026-11-29T14:00:26.254Z",
+  "expires_at": null
+}

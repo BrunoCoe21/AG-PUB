@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://retail-content-factory/sec01/ag-pub/approval.v1.schema.json",
+  "title": "AG-AUD Approval Record v1.0 (consumido por AG-PUB)",
+  "type": "object",
+  "required": [
+    "approval_id",
+    "execution_id",
+    "business_profile_id",
+    "verdict",
+    "content_hash",
+    "asset_url",
+    "caption",
+    "approved_at"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "approval_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "execution_id": {"type": "string", "minLength": 1},
+    "business_profile_id": {"type": "string", "minLength": 1},
+    "verdict": {"type": "string", "enum": ["APROBADO", "RECHAZADO"]},
+    "score": {"type": ["integer", "null"], "minimum": 0, "maximum": 100},
+    "content_hash": {"type": "string", "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"},
+    "asset_url": {"type": "string", "format": "uri", "pattern": "^https://"},
+    "caption": {"type": "string", "minLength": 1, "maxLength": 2200},
+    "alt_text": {"type": ["string", "null"], "maxLength": 1000},
+    "asset_sha256": {"type": ["string", "null"], "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"},
+    "audit_agent_id": {"type": "string", "default": "AG-AUD"},
+    "audit_agent_version": {"type": ["string", "null"]},
+    "approved_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": ["string", "null"], "format": "date-time"}
+  }
+}

@@ -1,0 +1,15 @@
+[project]
+name = "ag-pub"
+version = "1.0.0"
+description = "AG-PUB: agente publicador de Instagram del sistema Retail Content Factory"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["ag_pub"]
+omit = ["ag_pub/__main__.py"]

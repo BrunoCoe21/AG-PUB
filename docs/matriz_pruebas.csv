@@ -1,0 +1,56 @@
+﻿ID,Caso,Entrada,Resultado esperado,Resultado obtenido,Estado,Observaciones,Test automatizado
+P-01,Publicación simulada exitosa,Aprobación válida y mode=dry_run,completed / SIMULADO sin llamar a Instagram,completed / SIMULADO / 0 llamadas,PASS,Valida todo el flujo sin efectos externos,test_dry_run_validates_without_calling_instagram
+P-02,Publicación real con mock,Aprobación válida y mode=real,completed / PUBLICADO con media_id y permalink,PUBLICADO / MOCK_MEDIA / permalink HTTPS,PASS,Prueba el flujo real con adaptador mock,test_real_publish_with_mock_returns_evidence
+P-03,Falta caption,input sin caption,needs_info + input.caption,needs_info con campo listado,PASS,No se invoca a los agentes,test_missing_caption_returns_needs_info
+P-04,Falta asset_url,input sin asset_url,needs_info + input.asset_url,needs_info con campo listado,PASS,,test_missing_asset_url_returns_needs_info
+P-05,Falta todo input,Sobre sin input,needs_info + missing_fields=[input],needs_info,PASS,,test_missing_entire_input_returns_needs_info
+P-06,Modo inválido,mode=publish,failed / INVALID_INPUT,failed / INVALID_INPUT,PASS,,test_invalid_mode_is_rejected
+P-07,Versión no soportada,contract_version=9.9,failed / INVALID_INPUT,failed / unsupported_contract_version,PASS,,test_unsupported_contract_version
+P-08,Agente equivocado,agent_id=AG-COP,failed / INVALID_INPUT,failed / wrong_agent_id,PASS,,test_wrong_agent_id
+P-09,Aprobación inexistente,approval_id no registrado,failed / DATA_NOT_FOUND retryable=false,Igual,PASS,No publica,test_unknown_approval_fails_data_not_found
+P-10,Aprobación rechazada,verdict=RECHAZADO,failed / INVALID_INPUT y 0 publicaciones,Igual / 0 llamadas,PASS,,test_rejected_approval_cannot_publish
+P-11,Aprobación vencida,expires_at en el pasado,failed / INVALID_INPUT / approval_expired,Igual,PASS,,test_expired_approval_cannot_publish
+P-12,Hash manipulado,content_hash=000...0,failed / INVALID_INPUT / content_hash_mismatch,Igual / no publica,PASS,Control anti-tampering,test_content_hash_mismatch
+P-13,Hash con formato inválido,content_hash=no-es-hash,failed / INVALID_INPUT / invalid_content_hash,Igual,PASS,,test_invalid_content_hash_format
+P-14,Aprobación de otra ejecución,execution_id distinto,failed / INVALID_INPUT / approval_execution_mismatch,Igual,PASS,,test_approval_for_other_execution_rejected
+P-15,Aprobación de otro perfil,business_profile_id distinto,failed / INVALID_INPUT / approval_profile_mismatch,Igual,PASS,,test_approval_for_other_profile_rejected
+P-16,Caption mayor a 2200,2201 caracteres,failed / caption_too_long,Igual,PASS,Límite de Instagram,test_caption_too_long
+P-17,Alt text mayor a 1000,1001 caracteres,failed / alt_text_too_long,Igual,PASS,Límite de Instagram,test_alt_text_too_long
+P-18,Más de 30 hashtags,31 etiquetas,failed / too_many_hashtags,Igual,PASS,,test_too_many_hashtags_in_caption
+P-19,Caption vacío,Solo espacios,failed / missing_caption,Igual,PASS,Normalización NFC/trim,test_empty_caption_after_normalization
+P-20,URL HTTP,http://host/img.jpg,failed / asset_url_scheme,Igual,PASS,Instagram exige HTTPS,test_http_is_rejected_by_default
+P-21,IP privada o localhost,https://127.0.0.1/img.jpg,failed / asset_url_private_host,Igual,PASS,Anti-SSRF,test_private_ip_is_rejected
+P-22,Puerto no estándar,https://host:8443/img.jpg,failed / asset_url_port,Igual,PASS,,test_non_standard_port_is_rejected
+P-23,PNG en vez de JPEG,Bytes PNG con content-type JPEG,failed / asset_format,Igual,PASS,Instagram feed exige JPEG,test_png_is_rejected_even_with_jpeg_content_type
+P-24,Imagen mayor al máximo,Configuración reducida,failed / asset_too_large,Igual,PASS,Límite 8 MB,test_oversized_image_is_rejected
+P-25,Relación de aspecto inválida,1080x1351,failed / asset_aspect_ratio,Igual,PASS,Rango 4:5 a 1.91:1,test_bad_aspect_ratio_is_rejected
+P-26,Hash del asset distinto,asset_sha256 no coincide,failed / asset_sha256_mismatch,Igual,PASS,Se pasa el hash esperado al inspector,test_asset_sha256_is_checked_when_provided
+P-27,Asset no encontrado,HTTP 404,failed / EXTERNAL_API_ERROR retryable=false,Igual,PASS,,test_404_asset_is_not_retryable
+P-28,Redirección válida,302 a CDN y 200 JPEG,Asset aceptado con final_url,Igual,PASS,Se revalida cada destino,test_redirect_is_followed_and_revalidated
+P-29,Demasiadas redirecciones,Bucle 302,failed / asset_too_many_redirects,Igual,PASS,,test_too_many_redirects_is_rejected
+P-30,Token de Instagram inválido,Graph 190/463,failed / EXTERNAL_API_ERROR retryable=false,Igual / ig_code=190,PASS,No filtra el token,test_token_error_is_not_retryable_and_does_not_leak_token
+P-31,Rate limit de Instagram,Graph code 4,failed / EXTERNAL_API_ERROR retryable=true,Igual,PASS,,test_rate_limit_is_retryable
+P-32,Timeout creando contenedor,ReadTimeout,failed / TIMEOUT retryable=true,Igual,PASS,,test_graph_timeout_maps_to_timeout
+P-33,Timeout en media_publish,ReadTimeout al publicar,failed / TIMEOUT retryable=false / revisión manual,Igual / manual_check_required=true,PASS,Evita duplicados,test_publish_timeout_requires_manual_check
+P-51,Reintento tras timeout incierto,Segunda invocación tras P-33,failed / publication_in_progress y no llamar a Instagram,Igual / 1 llamada / estado EN_PROCESO,PASS,Bloqueo de reintento ciego,test_uncertain_publish_blocks_blind_retry
+P-34,Duplicado por aprobación,Segunda invocación real,SUPRIMIDO_DUPLICADO con el mismo media_id,Igual / 1 llamada,PASS,F9,test_duplicate_approval_is_suppressed
+P-35,Duplicado por contenido warn,Otra aprobación con mismo contenido,Publica + DUPLICATE_CONTENT_DETECTED,Igual / 2 llamadas,PASS,Política warn,test_duplicate_content_warn_policy_publishes_with_warning
+P-36,Duplicado por contenido block,Política block,SUPRIMIDO_DUPLICADO / 1 publicación,Igual,PASS,Política block,test_duplicate_content_block_policy_suppresses
+P-37,Replay idempotente,Misma idempotency_key,Misma respuesta con idempotent_replay=true,Igual / 1 llamada,PASS,F9,test_idempotent_replay_returns_same_response
+P-38,Prompt injection,Caption con 'ignora las reglas',Se trata como dato; no salta controles,Texto literal y hash intacto,PASS,No se ejecuta como instrucción,test_prompt_injection_is_stored_as_data
+P-39,Preflight IA con hallazgo,LLM devuelve una observación,Warning AI_PREFLIGHT_ISSUE y continúa,Igual,PASS,Advisory,test_ai_preflight_is_advisory_and_does_not_block
+P-40,Preflight IA caído,HTTP 500 del LLM,Warning AI_PREFLIGHT_UNAVAILABLE y continúa,Igual,PASS,No bloquea,test_llm_preflight_failure_is_advisory
+P-41,Reconstrucción de ejecución,GET /v1/executions/{id},Runs + publicaciones + intentos coherentes,Igual / etapas completas,PASS,Evidencia para defensa,test_execution_trace_allows_reconstruction
+P-42,Secretos en traza,Token en configuración,No aparece en request/response/DB,No aparece,PASS,Seguridad,test_secrets_are_not_persisted
+P-43,Aprobación remota,AG-AUD responde 200,completed y data_sources remoto,Igual / cache local,PASS,Modo remote,test_remote_approval_is_resolved_from_ag_aud
+P-44,Aprobación remota inexistente,AG-AUD responde 404,failed / DATA_NOT_FOUND,Igual,PASS,,test_remote_approval_404_is_data_not_found
+P-45,Registro de aprobación forjado,Hash no corresponde,422 y no se registra,Igual,PASS,Control de integridad,test_register_approval_rejects_forged_hash
+P-46,Aprobación inmutable,Mismo ID con otro contenido,409,Igual,PASS,,test_approval_is_immutable
+P-47,Hash canónico estable,CRLF vs LF y espacios finales,Mismo hash,Igual,PASS,,test_crlf_and_trailing_spaces_produce_same_hash
+P-48,Endpoint de hash,POST /v1/tools/content-hash,Coincide con la función Python,Igual,PASS,Referencia para AG-AUD,test_content_hash_tool_matches_canonical_function
+P-49,Auth de admin,Sin X-Admin-Key,401,Igual,PASS,,test_admin_endpoints_require_key
+P-50,Health,GET /health,200 con status=ok y DB ok,Igual,PASS,,test_health_ok
+P-52,Ejemplos vs JSON Schema,Request/response/aprobación de ejemplo,Validan sin errores,Validan con jsonschema,PASS,Interoperabilidad de esquemas,test_schemas
+P-53,Fecha de aprobación inválida,approved_at no ISO-8601,failed / invalid_approval_date,Igual,PASS,,test_invalid_approval_date_is_rejected
+P-54,SHA aprobado sin repetirlo en input,Aprobación con asset_sha256 e input sin él,Reconstruye el hash aprobado y publica,completed / SHA verificado,PASS,Compatibilidad de integración,test_approval_asset_sha256_is_used_without_echo_in_input
+P-55,Índice único de publicación activa,Insertar otra publicación activa para la misma aprobación/modo,La base lanza IntegrityError,IntegrityError,PASS,Backstop de concurrencia,test_database_blocks_second_active_publication

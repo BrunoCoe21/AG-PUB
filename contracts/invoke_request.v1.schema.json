@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://retail-content-factory/sec01/ag-pub/invoke_request.v1.schema.json",
+  "title": "AG-PUB Invoke Request v1.0",
+  "type": "object",
+  "required": ["contract_version", "execution_id", "agent_id", "business_profile_id", "input"],
+  "additionalProperties": true,
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "enum": ["1.0"]
+    },
+    "execution_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$"
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "iteration": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1
+    },
+    "agent_id": {
+      "type": "string",
+      "const": "AG-PUB"
+    },
+    "business_profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "user_request": {
+      "type": "string"
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "input": {
+      "type": "object",
+      "required": ["asset_url", "caption", "approval_id", "content_hash", "mode"],
+      "additionalProperties": true,
+      "properties": {
+        "asset_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 2048
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2200
+        },
+        "alt_text": {
+          "type": ["string", "null"],
+          "maxLength": 1000
+        },
+        "approval_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["real", "dry_run"]
+        },
+        "asset_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"
+        },
+        "hashtags": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "pattern": "^#\\S+$"
+          }
+        },
+        "brand_voice": {
+          "type": ["string", "object", "null"]
+        },
+        "forbidden_claims": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "allow_duplicate_content": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

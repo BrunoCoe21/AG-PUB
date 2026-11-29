@@ -1,0 +1,75 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-DEMO-001",
+  "agent_id": "AG-PUB",
+  "status": "completed",
+  "output": {
+    "publicacion": {
+      "publication_id": "PUB-20261129140040-395DDA4D",
+      "estado": "SIMULADO",
+      "instagram_media_id": null,
+      "permalink": null,
+      "timestamp": "2026-11-29T14:00:40.136Z",
+      "modo": "dry_run",
+      "approval_id": "APR-DEMO-001",
+      "content_hash": "sha256:e1ef9c43c01ae412a398cd6bc014f6f2508cd984d0b16b16811a44739dcbc1b6",
+      "asset_url": "https://picsum.photos/seed/agpub/1080/1080",
+      "asset_sha256": "3b859bf5e6200d3ce54920093c77fe22df6beacf8ddf6909ac223947802f93a5",
+      "media": {
+        "width": 1080,
+        "height": 1080,
+        "size_bytes": 98541,
+        "format": "JPEG",
+        "aspect_ratio": 1.0
+      },
+      "simulado": true,
+      "duration_ms": 0
+    }
+  },
+  "data_sources": [
+    {
+      "source": "ag_pub.aprobaciones",
+      "ref": "APR-DEMO-001",
+      "detail": {
+        "verdict": "APROBADO",
+        "score": 94,
+        "approved_at": "2026-11-29T14:00:26.254Z",
+        "expires_at": null
+      }
+    },
+    {
+      "source": "asset_url",
+      "ref": "https://picsum.photos/seed/agpub/1080/1080",
+      "detail": {
+        "final_url": "https://fastly.picsum.photos/id/374/1080/1080.jpg",
+        "content_type": "image/jpeg",
+        "width": 1080,
+        "height": 1080,
+        "size_bytes": 98541,
+        "sha256": "3b859bf5e6200d3ce54920093c77fe22df6beacf8ddf6909ac223947802f93a5",
+        "format": "JPEG",
+        "aspect_ratio": 1.0
+      }
+    },
+    {
+      "source": "ag_pub.publicaciones",
+      "ref": "PUB-20261129140040-395DDA4D"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "DRY_RUN",
+      "severity": "info",
+      "message": "Modo dry_run: todas las validaciones se ejecutaron, pero no se llamó a Instagram."
+    }
+  ],
+  "error": null,
+  "started_at": "2026-11-29T14:00:38.515Z",
+  "finished_at": "2026-11-29T14:00:40.138Z",
+  "meta": {
+    "run_id": "RUN-20261129140038-96305AD1",
+    "agent_version": "1.0.0",
+    "mode": "dry_run",
+    "duration_ms": 1621
+  }
+}

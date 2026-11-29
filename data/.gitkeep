@@ -1,0 +1,2 @@
+# La base de datos se crea aquí al iniciar el agente.
+# Archivos *.db están excluidos de Git (.gitignore).

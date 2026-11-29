@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://retail-content-factory/sec01/ag-pub/invoke_response.v1.schema.json",
+  "title": "AG-PUB Invoke Response v1.0",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "execution_id",
+    "agent_id",
+    "status",
+    "output",
+    "data_sources",
+    "warnings",
+    "error",
+    "started_at",
+    "finished_at"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "contract_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "execution_id": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string",
+      "const": "AG-PUB"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "needs_info", "rejected", "failed"]
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "publicacion": {
+          "type": "object",
+          "required": ["estado", "modo"],
+          "additionalProperties": true,
+          "properties": {
+            "publication_id": {"type": ["string", "null"]},
+            "estado": {
+              "type": "string",
+              "enum": ["PUBLICADO", "SIMULADO", "SUPRIMIDO_DUPLICADO"]
+            },
+            "instagram_media_id": {"type": ["string", "null"]},
+            "permalink": {"type": ["string", "null"], "format": "uri"},
+            "timestamp": {"type": ["string", "null"], "format": "date-time"},
+            "modo": {"type": "string", "enum": ["real", "dry_run"]},
+            "approval_id": {"type": "string"},
+            "content_hash": {"type": "string"},
+            "asset_url": {"type": "string"},
+            "asset_sha256": {"type": ["string", "null"]},
+            "media": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "width": {"type": "integer"},
+                "height": {"type": "integer"},
+                "size_bytes": {"type": "integer"},
+                "format": {"type": "string"},
+                "aspect_ratio": {"type": "number"}
+              }
+            },
+            "simulado": {"type": "boolean"},
+            "duration_ms": {"type": "integer"},
+            "duplicate_of": {"type": "string"},
+            "duplicate_reason": {"type": "string", "enum": ["approval", "content"]}
+          }
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "data_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "ref"],
+        "additionalProperties": true,
+        "properties": {
+          "source": {"type": "string"},
+          "ref": {"type": "string"},
+          "detail": {"type": "object"}
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "additionalProperties": true,
+        "properties": {
+          "code": {"type": "string"},
+          "severity": {"type": "string", "enum": ["info", "warning", "high", "low", "medium"]},
+          "message": {"type": "string"},
+          "source": {"type": "string"},
+          "details": {"type": "object"}
+        }
+      }
+    },
+    "error": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["code", "message", "retryable"],
+          "additionalProperties": true,
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": ["TIMEOUT", "INVALID_INPUT", "DATA_NOT_FOUND", "LLM_ERROR",
+                       "EXTERNAL_API_ERROR", "INTERNAL_ERROR"]
+            },
+            "message": {"type": "string"},
+            "retryable": {"type": "boolean"},
+            "details": {"type": "object"}
+          }
+        }
+      ]
+    },
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "meta": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "run_id": {"type": ["string", "null"]},
+        "agent_version": {"type": "string"},
+        "mode": {"type": "string", "enum": ["real", "dry_run"]},
+        "duration_ms": {"type": "integer"},
+        "idempotent_replay": {"type": "boolean"}
+      }
+    }
+  }
+}

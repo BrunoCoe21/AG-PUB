@@ -1,0 +1,20 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-DEMO-001",
+  "step": 7,
+  "iteration": 1,
+  "agent_id": "AG-PUB",
+  "business_profile_id": "BP-001",
+  "user_request": "Quiero una publicación para la liquidación de ropa deportiva este fin de semana.",
+  "input": {
+    "asset_url": "https://picsum.photos/seed/agpub/1080/1080",
+    "caption": "🔥 Liquidación de ropa deportiva este fin de semana.\nHasta 20% de descuento en prendas seleccionadas.\nVisita nuestra tienda y entrena con estilo.\n#RetailVenture #Deporte #Liquidacion",
+    "alt_text": "Pieza gráfica con fondo degradado oscuro y rojo, texto 'Liquidación deportiva' y la promoción 'Hasta 20% off'.",
+    "approval_id": "APR-DEMO-001",
+    "content_hash": "sha256:e1ef9c43c01ae412a398cd6bc014f6f2508cd984d0b16b16811a44739dcbc1b6",
+    "mode": "dry_run",
+    "hashtags": ["#RetailVenture", "#Deporte", "#Liquidacion"],
+    "idempotency_key": "demo-dry-run-001"
+  },
+  "sent_at": "2026-11-29T14:00:00-04:00"
+}

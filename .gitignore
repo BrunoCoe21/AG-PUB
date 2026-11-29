@@ -1,0 +1,28 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Base de datos y artefactos de ejecución
+data/*.db
+data/*.db-*
+data/*.sqlite*
+logs/
+*.log
+
+# Salidas locales
+dist/
+build/
+*.egg-info/
+.DS_Store
+Thumbs.db
+
+# Evidencias generadas (mantener samples/)
+samples/output/
