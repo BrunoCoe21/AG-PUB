@@ -1003,8 +1003,8 @@ class PublisherService:
     @staticmethod
     def _error_output(exc: AgentError) -> dict[str, Any]:
         output: dict[str, Any] = {}
-        if exc.missing_fields:
-            output["missing_fields"] = exc.missing_fields
+        if exc.missing_info:
+            output["missing_info"] = exc.missing_info
         return output
 
     # ------------------------------------------------------------------
