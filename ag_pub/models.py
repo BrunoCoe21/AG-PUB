@@ -2,10 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
-# Códigos de error del contrato v1.0 (más INTERNAL_ERROR, extensión documentada
-# por AG-PUB para fallas de persistencia no atribuibles a otro agente).
 ERROR_CODES = {
     "TIMEOUT",
     "INVALID_INPUT",
@@ -27,7 +25,7 @@ class AgentError(Exception):
         retryable: bool = False,
         details: dict[str, Any] | None = None,
         status: Literal["failed", "needs_info"] = "failed",
-        missing_fields: list[str] | None = None,
+        missing_info: list[str] | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code if code in ERROR_CODES else "INTERNAL_ERROR"
@@ -35,7 +33,7 @@ class AgentError(Exception):
         self.retryable = retryable
         self.details = details or {}
         self.status = status
-        self.missing_fields = missing_fields or []
+        self.missing_info = missing_info or []
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -51,13 +49,16 @@ class AgentError(Exception):
 class PublishInput(BaseModel):
     """Entrada específica de AG-PUB (ver ficha / contrato)."""
 
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
 
     asset_url: str
     caption: str
     approval_id: str
     content_hash: str
-    mode: Literal["real", "dry_run"]
+    mode: Literal["real", "dry_run"] = Field(
+        default="dry_run",
+        validation_alias=AliasChoices("modo", "mode"),
+    )
 
     # Opcionales
     alt_text: str | None = None

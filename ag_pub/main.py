@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hmac
+import json
 import logging
 import sqlite3
 from typing import Any
@@ -24,7 +25,7 @@ from .hashing import (
 from .ids import new_id, now_iso
 from .instagram import create_instagram_client
 from .media import HttpMediaInspector
-from .models import AgentError, ApprovalRecord, InvokeRequest
+from .models import ApprovalRecord, InvokeRequest
 from .service import PublisherService
 
 logger = logging.getLogger("ag_pub")
@@ -90,16 +91,17 @@ def create_app(
     app.state.service = PublisherService(settings, media, instagram, approvals, ai)
 
     # ------------------------------------------------------------------
-    # Contrato de interoperabilidad
+    # Contrato de interoperabilidad (rutas estándar + rutas Orquestador)
     # ------------------------------------------------------------------
     @app.get("/health", tags=["contrato"])
+    @app.get("/webhook/ag-pub/health", tags=["contrato"])
     def health(request: Request):
         db_ok = True
         db_error = None
         try:
             with get_conn(settings.database_path) as conn:
                 conn.execute("SELECT 1").fetchone()
-        except sqlite3.Error as exc:  # pragma: no cover - defensivo
+        except sqlite3.Error as exc:  # pragma: no cover
             db_ok = False
             db_error = type(exc).__name__
 
@@ -120,7 +122,7 @@ def create_app(
         }
         if db_error:
             body["db_error"] = db_error
-        return JSONResponse(status_code=200 if db_ok else 503, content=body)
+        return JSONResponse(status_code=200, content=body)
 
     @app.get("/metadata", tags=["contrato"])
     def metadata():
@@ -130,7 +132,11 @@ def create_app(
             "version": settings.agent_version,
             "contract_version": settings.contract_version,
             "description": "Publica en Instagram contenido aprobado y devuelve evidencia verificable.",
-            "endpoints": {"invoke": "POST /invoke", "health": "GET /health"},
+            "endpoints": {
+                "invoke": "POST /webhook/ag-pub/invoke",
+                "health": "GET /webhook/ag-pub/health",
+                "mock": "POST /webhook/ag-pub-mock/invoke",
+            },
             "input_schema": "contracts/invoke_request.v1.schema.json",
             "output_schema": "contracts/invoke_response.v1.schema.json",
             "modes": ["real", "dry_run"],
@@ -146,8 +152,78 @@ def create_app(
         }
 
     @app.post("/invoke", tags=["contrato"])
+    @app.post("/webhook/ag-pub/invoke", tags=["contrato"])
     def invoke(req: InvokeRequest, request: Request):
-        return request.app.state.service.invoke(req)
+        result = request.app.state.service.invoke(req)
+        return JSONResponse(status_code=200, content=result)
+
+    @app.post("/webhook/ag-pub-mock/invoke", tags=["contrato"])
+    async def invoke_mock(request: Request):
+        """Simulador sin efectos secundarios para pruebas del Orquestador."""
+        started = now_iso()
+        body: dict[str, Any] = {}
+        try:
+            raw = await request.body()
+            if raw:
+                parsed = json.loads(raw)
+                if isinstance(parsed, dict):
+                    body = parsed
+        except Exception:  # noqa: BLE001
+            body = {}
+
+        execution_id = str(body.get("execution_id") or "EXE-MOCK-0001")
+        raw_input = body.get("input") if isinstance(body.get("input"), dict) else {}
+        modo = raw_input.get("modo") or raw_input.get("mode") or "dry_run"
+        asset_url = raw_input.get("asset_url") or "https://example.com/mock_post.jpg"
+        caption = raw_input.get("caption") or "Publicación de prueba mock."
+        alt_text = raw_input.get("alt_text") or ""
+        approval_id = raw_input.get("approval_id") or "APR-MOCK-0001"
+        content_hash = raw_input.get("content_hash") or compute_content_hash(
+            asset_url, normalize_text(caption), normalize_text(alt_text)
+        )
+        finished = now_iso()
+
+        mock_response = {
+            "contract_version": settings.contract_version,
+            "execution_id": execution_id,
+            "agent_id": settings.agent_id,
+            "status": "completed",
+            "output": {
+                "publicacion": {
+                    "publication_id": "PUB-MOCK-0001",
+                    "estado": "SIMULADO",
+                    "instagram_media_id": "17890000000000000",
+                    "permalink": "https://www.instagram.com/p/MOCK_POST_123/",
+                    "timestamp": finished,
+                    "modo": modo if modo in {"real", "dry_run"} else "dry_run",
+                    "approval_id": approval_id,
+                    "content_hash": content_hash,
+                    "asset_url": asset_url,
+                    "simulado": True,
+                    "duration_ms": 12,
+                }
+            },
+            "data_sources": [
+                {"source": "ag_pub.mock", "ref": approval_id},
+            ],
+            "warnings": [
+                {
+                    "code": "MOCK_ENDPOINT",
+                    "severity": "info",
+                    "message": "Respuesta generada por el endpoint mock de AG-PUB.",
+                }
+            ],
+            "error": None,
+            "started_at": started,
+            "finished_at": finished,
+            "meta": {
+                "run_id": "RUN-MOCK-0001",
+                "agent_version": settings.agent_version,
+                "mode": modo if modo in {"real", "dry_run"} else "dry_run",
+                "duration_ms": 12,
+            },
+        }
+        return JSONResponse(status_code=200, content=mock_response)
 
     # ------------------------------------------------------------------
     # Administración / evidencias
@@ -263,17 +339,14 @@ def create_app(
         }
 
     # ------------------------------------------------------------------
-    # Manejo de errores de entrada
+    # Manejo de errores (siempre HTTP 200 con sobre del contrato v1.0)
     # ------------------------------------------------------------------
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
         body: dict[str, Any] = {}
-        raw_bytes = b""
         try:
             raw_bytes = await request.body()
             if raw_bytes:
-                import json
-
                 parsed = json.loads(raw_bytes)
                 if isinstance(parsed, dict):
                     body = parsed
@@ -281,20 +354,19 @@ def create_app(
             body = {}
 
         errors = exc.errors()
-        missing_fields: list[str] = []
+        missing_info: list[str] = []
         non_missing = False
         for error in errors:
             loc = [str(part) for part in error.get("loc", [])]
             if error.get("type") == "missing" and "input" in loc:
                 index = loc.index("input")
-                tail = ".".join(loc[index + 1:])
-                missing_fields.append(f"input.{tail}" if tail else "input")
+                tail = ".".join(loc[index + 1 :])
+                missing_info.append(f"input.{tail}" if tail else "input")
             else:
                 non_missing = True
 
-        status = "needs_info" if missing_fields and not non_missing else "failed"
+        status = "needs_info" if missing_info and not non_missing else "failed"
         if status == "needs_info":
-            message = "Faltan campos obligatorios en input: " + ", ".join(missing_fields)
             error_payload = None
         else:
             first = errors[0] if errors else {}
@@ -312,7 +384,7 @@ def create_app(
             "execution_id": str(body.get("execution_id") or "UNKNOWN"),
             "agent_id": settings.agent_id,
             "status": status,
-            "output": {"missing_fields": missing_fields} if missing_fields else {},
+            "output": {"missing_info": missing_info} if missing_info else {},
             "data_sources": [],
             "warnings": [],
             "error": error_payload,
@@ -329,7 +401,7 @@ def create_app(
     async def unhandled_exception_handler(request: Request, exc: Exception):
         logger.exception("Error no controlado en la API")
         return JSONResponse(
-            status_code=500,
+            status_code=200,
             content={
                 "contract_version": settings.contract_version,
                 "execution_id": "UNKNOWN",
@@ -359,7 +431,8 @@ def _record_rejected_request(
         run_id = new_id("RUN")
         received = now_iso()
         raw_input = body.get("input") if isinstance(body.get("input"), dict) else {}
-        mode = raw_input.get("mode") if raw_input.get("mode") in {"real", "dry_run"} else None
+        raw_mode = raw_input.get("modo") or raw_input.get("mode")
+        mode = raw_mode if raw_mode in {"real", "dry_run"} else None
         iteration = body.get("iteration", 1)
         if not isinstance(iteration, int) or iteration < 1:
             iteration = 1
@@ -390,7 +463,3 @@ def _record_rejected_request(
     except Exception:  # noqa: BLE001
         logger.exception("No se pudo registrar la solicitud rechazada")
         return None
-
-
-# El objeto ASGI se construye en ``ag_pub.asgi`` para evitar efectos secundarios
-# al importar este módulo (por ejemplo, durante las pruebas).
