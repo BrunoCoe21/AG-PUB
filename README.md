@@ -257,11 +257,33 @@ Siga **`docs/07_GUIA_INSTAGRAM_META.md`**:
 | [`docs/08_DEFENSA.md`](docs/08_DEFENSA.md) | Guion de 10 minutos, demo y preguntas |
 | [`docs/09_TAREAS_POR_PARTE.md`](docs/09_TAREAS_POR_PARTE.md) | Checklist de construcción por partes y orden de estudio |
 | [`docs/10_ACUERDOS_INTEGRACION.md`](docs/10_ACUERDOS_INTEGRACION.md) | Rutas, `modo`, hash oficial, asset URL y flujo de aprobación |
+| [`docs/11_DESPLIEGUE_RENDER.md`](docs/11_DESPLIEGUE_RENDER.md) | Dockerfile, Render, variables de entorno y limitaciones de SQLite |
 | [`PLAN_TRABAJO.md`](PLAN_TRABAJO.md) | Fases, tareas, roles, entregables y riesgos |
 
 ---
 
-## 11. Seguridad
+## 11. Docker y Render
+
+El repositorio incluye `Dockerfile` y `.dockerignore`.
+
+```bash
+docker build -t ag-pub:local .
+docker run --rm -p 8000:8000 --env-file .env ag-pub:local
+```
+
+Verificar:
+
+```bash
+curl http://127.0.0.1:8000/webhook/ag-pub/health
+```
+
+Para desplegar en Render, siga **`docs/11_DESPLIEGUE_RENDER.md`**. Antes de publicar,
+tenga en cuenta que Render free usa disco efímero: SQLite pierde los datos al reiniciar.
+La migración a Neon PostgreSQL es la Fase 2.2.
+
+---
+
+## 12. Seguridad
 
 - Tokens solo en `.env` / variables de entorno; nunca en código, logs ni respuestas.
 - `asset_url` debe ser HTTPS pública; se bloquean IPs privadas, loopback y puertos no
@@ -273,7 +295,7 @@ Siga **`docs/07_GUIA_INSTAGRAM_META.md`**:
 
 ---
 
-## 12. Convención de entrega
+## 13. Convención de entrega
 
 ```
 Sec01_Equipo07_AG-PUB_Ficha.pdf
