@@ -17,7 +17,7 @@ from ag_pub.ids import now_iso, parse_iso
 
 
 def test_health_ok(client):
-    response = client.get("/health")
+    response = client.get("/webhook/ag-pub/health")
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok"
@@ -25,6 +25,13 @@ def test_health_ok(client):
     assert body["contract_version"] == "1.0"
     assert body["db"] == "ok"
     assert "dry_run" in body["modes"]
+    assert body["timestamp"].endswith("-04:00")
+
+
+def test_health_alias_ok(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
 
 
 def test_metadata(client):
@@ -32,7 +39,9 @@ def test_metadata(client):
     assert response.status_code == 200
     body = response.json()
     assert body["agent_id"] == "AG-PUB"
-    assert body["endpoints"]["invoke"] == "POST /invoke"
+    assert body["endpoints"]["invoke"] == "POST /webhook/ag-pub/invoke"
+    assert body["endpoints"]["health"] == "GET /webhook/ag-pub/health"
+    assert body["endpoints"]["mock"] == "POST /webhook/ag-pub-mock/invoke"
 
 
 def test_admin_endpoints_require_key(client):
@@ -62,7 +71,7 @@ def test_missing_caption_returns_needs_info(client):
     body = response.json()
     assert body["status"] == "needs_info"
     assert body["error"] is None
-    assert "input.caption" in body["output"]["missing_fields"]
+    assert "input.caption" in body["output"]["missing_info"]
     assert body["meta"]["run_id"] is not None
 
 
@@ -72,7 +81,7 @@ def test_missing_asset_url_returns_needs_info(client):
     del payload["input"]["asset_url"]
     body = post_invoke(client, payload).json()
     assert body["status"] == "needs_info"
-    assert "input.asset_url" in body["output"]["missing_fields"]
+    assert "input.asset_url" in body["output"]["missing_info"]
 
 
 def test_missing_entire_input_returns_needs_info(client):
@@ -84,13 +93,63 @@ def test_missing_entire_input_returns_needs_info(client):
     }
     body = post_invoke(client, payload).json()
     assert body["status"] == "needs_info"
-    assert body["output"]["missing_fields"] == ["input"]
+    assert body["output"]["missing_info"] == ["input"]
+
+
+def test_missing_modo_returns_needs_info(client):
+    approval = register_approval(client, approval_payload())
+    payload = invoke_payload(approval)
+    del payload["input"]["modo"]
+    body = post_invoke(client, payload).json()
+    assert body["status"] == "needs_info"
+    assert body["output"]["missing_info"] == ["input.modo"]
+
+
+def test_mode_alias_is_accepted_for_backward_compatibility(client):
+    approval = register_approval(client, approval_payload())
+    payload = invoke_payload(approval, mode="dry_run")
+    payload["input"]["mode"] = payload["input"].pop("modo")
+    body = post_invoke(client, payload).json()
+    assert body["status"] == "completed"
+    assert body["output"]["publicacion"]["estado"] == "SIMULADO"
+
+
+def test_timestamps_use_venezuela_offset(client):
+    approval = register_approval(client, approval_payload())
+    body = post_invoke(client, invoke_payload(approval, mode="dry_run")).json()
+    assert body["started_at"].endswith("-04:00")
+    assert body["finished_at"].endswith("-04:00")
+    assert body["output"]["publicacion"]["timestamp"].endswith("-04:00")
+
+
+def test_mock_endpoint_is_honest_about_simulation(client):
+    payload = invoke_payload(approval_payload(), mode="real")
+    response = client.post("/webhook/ag-pub-mock/invoke", json=payload)
+    assert response.status_code == 200
+    body = response.json()
+    publication = body["output"]["publicacion"]
+    assert body["status"] == "completed"
+    assert publication["estado"] == "SIMULADO"
+    assert publication["simulado"] is True
+    assert publication["instagram_media_id"] is None
+    assert publication["permalink"] is None
+    assert publication["modo"] == "dry_run"
+    assert body["meta"]["mock"] is True
+    assert body["meta"]["modo_solicitado"] == "real"
+    assert any(w["code"] == "MOCK_FORCED_DRY_RUN" for w in body["warnings"])
+
+
+def test_legacy_invoke_alias_still_works(client):
+    approval = register_approval(client, approval_payload())
+    response = client.post("/invoke", json=invoke_payload(approval, mode="dry_run"))
+    assert response.status_code == 200
+    assert response.json()["status"] == "completed"
 
 
 def test_invalid_mode_is_rejected(client):
     approval = register_approval(client, approval_payload())
     payload = invoke_payload(approval)
-    payload["input"]["mode"] = "publish"
+    payload["input"]["modo"] = "publish"
     body = post_invoke(client, payload).json()
     assert body["status"] == "failed"
     assert body["error"]["code"] == "INVALID_INPUT"

@@ -1,0 +1,222 @@
+================================================================================
+ESTADO ACTUAL Y CHECKLIST - AG-PUB (EQUIPO 07)
+Proyecto 02: Retail Content Factory | Tópicos Especiales para la Gestión de Datos
+================================================================================
+
+Última revisión : 2026-12-06
+Repositorio     : https://github.com/BrunoCoe21/AG-PUB
+Base            : main @ 53fddcb (PR #1 fusionado)
+Estado          : FASE 1 COMPLETADA EN CÓDIGO Y DOCUMENTACIÓN.
+                  pytest -q => 97/97.
+                  Cambios pendientes de commit/push y de confirmación en el acta.
+Siguiente       : Fase 2 (Render + Neon + Meta) o cierre de acuerdos con el Orquestador.
+
+LEYENDA
+  [x] hecho y verificado
+  [ ] pendiente
+  [!] bloqueante o requiere atención
+  [~] parcial / depende de otro equipo
+
+--------------------------------------------------------------------------------
+RESUMEN DE LA FASE 1 (2026-12-06)
+--------------------------------------------------------------------------------
+[x] 1.1 Tests corregidos: 97/97 pasan.
+[x] 1.2 Esquemas, ejemplos y documentación alineados a:
+        - input.modo (obligatorio; mode como alias)
+        - output.missing_info
+        - rutas /webhook/ag-pub/...
+        - fechas -04:00
+[x] 1.3 Mock corregido: siempre SIMULADO, sin media_id/permalink falsos.
+[x] 1.4 Decisiones de AG-PUB documentadas en docs/10.
+[~] 1.5 Fórmula de content_hash + vector oficial documentados y probados;
+        falta confirmación de AG-AUD.
+[~] 1.6 Contrato de asset_url documentado; falta probar una URL real de AG-BOR.
+[~] 1.7 Flujo de approval_id (local/remoto) documentado; falta prueba con AG-AUD.
+[x] 1.8 Regresión ejecutada (97/97) y ejemplos validados con JSON Schema.
+[ ] 1.9 Commit/push/PR de los cambios de Fase 1.
+
+--------------------------------------------------------------------------------
+FASE 0: BASE YA EXISTENTE EN MAIN (VERIFICADA)
+--------------------------------------------------------------------------------
+[x] Arquitectura modular en Python (ag_pub/): main.py, service.py, models.py,
+    config.py, security.py, ids.py, hashing.py, media.py, instagram.py,
+    approvals.py, repository.py, db.py, ai_preflight.py.
+[x] Rutas oficiales:
+    - POST /webhook/ag-pub/invoke
+    - GET  /webhook/ag-pub/health
+    - POST /webhook/ag-pub-mock/invoke
+    - Alias: /invoke y /health.
+[x] Respuestas HTTP 200 en el contrato; los errores de validación y las
+    excepciones no controladas devuelven el sobre con 200.
+    (Los endpoints admin /v1/* conservan 401/503; no son parte del contrato.)
+[x] Zona horaria -04:00 en ag_pub/ids.py (now_iso, parse_iso, new_id).
+[x] Entrada "modo" obligatoria con alias "mode" en ag_pub/models.py.
+[x] Salida "missing_info" para status=needs_info.
+[x] Validación de medios: HTTPS público, anti-SSRF, JPEG real con Pillow,
+    dimensiones, peso, proporción 1:1 a 4:5 y hash binario opcional.
+[x] Hash canónico y gestión de aprobaciones (local o remota).
+[x] Esquema SQL, consultas, repositorio y trazabilidad.
+[x] Suite de 97 pruebas y documentación base.
+[x] .gitignore excluye .env, .venv y data/*.db.
+
+--------------------------------------------------------------------------------
+FASE 1: DETALLE DE LO COMPLETADO
+--------------------------------------------------------------------------------
+[x] 1.1 Tests
+    - test_metadata actualizado a las rutas /webhook/ag-pub/...
+    - Los 3 tests de needs_info leen output.missing_info
+    - Nuevos tests: falta modo, alias mode, fechas -04:00, mock honesto,
+      alias /invoke, vector de hash, esquemas con alias/missing_info.
+    - Resultado: 97 passed.
+
+[x] 1.2 Contrato, esquemas, ejemplos y documentación
+    - contracts/invoke_request: anyOf modo|mode, modo documentado.
+    - contracts/invoke_response: missing_info y meta.modo.
+    - examples/request_dry_run: input.modo y sent_at -04:00.
+    - examples/response_completed: timestamps -04:00 y meta.modo.
+    - examples/approval_register: approved_at -04:00.
+    - docs/00 a docs/10 y README actualizados a rutas, modo, missing_info,
+      -04:00 y mock.
+    - tests/test_schemas valida ejemplos y alias.
+
+[x] 1.3 Mock
+    - Siempre estado=SIMULADO.
+    - instagram_media_id=null y permalink=null.
+    - warning MOCK_ENDPOINT; si se pidió real, MOCK_FORCED_DRY_RUN.
+    - meta.mock=true y meta.modo_solicitado.
+
+[x] 1.4 Decisiones de contrato (propuesta AG-PUB, en docs/10)
+    - modo obligatorio; mode alias de compatibilidad.
+    - missing_info como contrato de faltantes.
+    - health 200 siempre; estado en el cuerpo.
+    - mock no devuelve IDs de publicación.
+    - rutas /webhook/ag-pub/...
+
+[~] 1.5 Hash con AG-AUD
+    - Fórmula canónica documentada (docs/10, sección 3).
+    - Vector oficial: sha256:8fa978782eae34e0872bb8f13f4666029ce0d8a67268244be8e05f67bac82665
+    - Test: tests/test_hashing.py::test_ag_aud_reference_vector.
+    - Falta: confirmación de AG-AUD y del Orquestador para el acta.
+
+[~] 1.6 asset_url con AG-BOR
+    - Contrato documentado (docs/10, sección 4): HTTPS directo, JPEG, 1:1 o
+      4:5, 320–1440 px de ancho, <= 8 MB, sin auth.
+    - Herramienta: python scripts/check_asset.py "<url>".
+    - Falta: URL real de AG-BOR y prueba en dry_run.
+
+[~] 1.7 approval_id
+    - Flujo local (POST /v1/approvals) y remoto (GET /approvals/{id})
+      documentado en docs/10, sección 5.
+    - Falta: confirmar con AG-AUD/Orquestador cuál se usará y probarlo con una
+      aprobación real.
+
+[x] 1.8 Regresión
+    - pytest -q => 97 passed.
+    - Ejemplos validados contra JSON Schema (jsonschema).
+    - Mock probado manualmente con modo=real.
+
+[ ] 1.9 Git
+    - Crear rama, commit y PR de los cambios de Fase 1.
+    - No hacer push de .env ni data/*.db.
+
+--------------------------------------------------------------------------------
+DECISIONES PENDIENTES DE CONFIRMACIÓN (ACTA)
+--------------------------------------------------------------------------------
+[ ] ¿Se acepta "modo" obligatorio con "mode" como alias?
+[ ] Fórmula de content_hash: mantener JSON canónico (recomendado) o simplificar.
+[ ] Registro de aprobación: local (POST /v1/approvals) o remoto.
+[ ] Formato de asset_url: confirmar con AG-BOR.
+[ ] Timeout del Orquestador: propuesta inicial 60 s; medir con API real.
+[ ] ¿/health 200 siempre o 503 si la DB falla? (Hoy 200 con status=degraded.)
+[ ] ¿El mock debe devolver IDs ficticios o null? (Hoy null.)
+
+--------------------------------------------------------------------------------
+FASE 2: INFRAESTRUCTURA, RENDER Y META (PENDIENTE)
+--------------------------------------------------------------------------------
+[ ] 2.1 Dockerfile + Render
+       - Dockerfile en la raíz con uvicorn ag_pub.asgi:app --host 0.0.0.0
+         --port ${PORT:-8000}.
+       - Web Service en Render (plan free).
+       - Probar /webhook/ag-pub/health y /webhook/ag-pub-mock/invoke.
+[ ] 2.2 Base de datos en Neon PostgreSQL (BLOQUEANTE)
+       - Hoy la app usa SQLite (AG_PUB_DATABASE_PATH).
+       - Render free tiene disco efímero: SQLite perdería datos.
+       - Implementar PostgreSQL/Neon o decidir disco persistente.
+       - Adaptar sql/schema.sql y repository.py.
+[ ] 2.3 Unificar variables de entorno
+       - Código actual: AG_PUB_DATABASE_PATH, AG_PUB_IG_USER_ID,
+         AG_PUB_IG_ACCESS_TOKEN, AG_PUB_ADMIN_API_KEY.
+       - Propuesta del grupo: DATABASE_URL, IG_USER_ID, IG_ACCESS_TOKEN, etc.
+       - Agregar alias en config.py y actualizar .env.example/docs/07.
+[ ] 2.4 Cuenta de Instagram y App de Meta
+       - Cuenta profesional + página de Facebook + app.
+       - IG_USER_ID y token de larga duración.
+       - Probar contenedor, estado, media_publish y permalink con curl.
+[ ] 2.5 UptimeRobot
+       - Ping cada 5 min a GET /webhook/ag-pub/health.
+[ ] 2.6 Seguridad de despliegue
+       - Variables en Render, nunca en el repo.
+       - Rotar token si se compartió.
+       - Verificar 401 en /v1/* sin clave.
+
+--------------------------------------------------------------------------------
+FASE 3: REPORTE AL ORQUESTADOR (DESPUÉS DE DESPLEGAR)
+--------------------------------------------------------------------------------
+[ ] Enviar:
+    - Versión: "1.0"
+    - URL invoke:  https://<servicio>.onrender.com/webhook/ag-pub/invoke
+    - URL health:  https://<servicio>.onrender.com/webhook/ag-pub/health
+    - URL mock:    https://<servicio>.onrender.com/webhook/ag-pub-mock/invoke
+    - JSON de ejemplo completed / needs_info / failed.
+    - Tiempo de respuesta medido (timeout sugerido: 60 s).
+    - Fórmula de content_hash acordada con AG-AUD.
+    - Formato de asset_url acordado con AG-BOR.
+    - Modalidad de approval_id (local/remota).
+
+--------------------------------------------------------------------------------
+FASE 4: PRUEBAS FINALES Y ENTREGABLES EN CANVAS
+--------------------------------------------------------------------------------
+[ ] Flujo integrado dry_run con AG-ORQ y AG-AUD.
+[ ] Ensayo real en Instagram (enlace + captura).
+[ ] Escenarios de falla: sin aprobación, hash alterado, asset_url caída (F8),
+    token inválido (F8), mensaje duplicado (F9), prompt injection (F7).
+[ ] Medir WhatsApp -> Instagram (referencia <= 5 min).
+[ ] Subir los 5 archivos oficiales a Canvas:
+    1. Sec01_Equipo07_AG-PUB_Ficha.pdf
+    2. Sec01_Equipo07_AG-PUB_Codigo.zip (sin .env ni data/*.db)
+    3. Sec01_Equipo07_AG-PUB_Pruebas.xlsx (mínimo 10 casos)
+    4. Sec01_Equipo07_AG-PUB_BitacoraIA.pdf
+    5. Sec01_Equipo07_AG-PUB_Defensa.pptx (10 min)
+[ ] Ensayo de defensa con preguntas individuales.
+
+--------------------------------------------------------------------------------
+ARCHIVOS CLAVE DE LA FASE 1
+--------------------------------------------------------------------------------
+- docs/10_ACUERDOS_INTEGRACION.md  (hash, asset_url, approval_id, rutas)
+- contracts/invoke_request.v1.schema.json
+- contracts/invoke_response.v1.schema.json
+- examples/request_dry_run.json
+- examples/response_completed.json
+- examples/approval_register.json
+- ag_pub/models.py   (modo obligatorio + alias)
+- ag_pub/main.py     (mock honesto)
+- tests/test_contract.py
+- tests/test_schemas.py
+- tests/test_hashing.py
+
+--------------------------------------------------------------------------------
+CRITERIO PARA DECIR "FASE 1 CERRADA"
+--------------------------------------------------------------------------------
+[x] pytest -q => 97 passed.
+[x] contracts/, examples/ y docs/ usan modo, missing_info y -04:00.
+[x] El mock no confunde SIMULADO con PUBLICADO.
+[x] Fórmula y vector de hash documentados.
+[x] Contrato de asset_url documentado.
+[x] Flujo de approval_id documentado.
+[ ] Acuerdos confirmados por AG-AUD, AG-BOR y AG-ORQ.
+[ ] Cambios commiteados y PR fusionado en main.
+[ ] Checklist actualizado y fechado.
+
+================================================================================
+FIN DEL CHECKLIST
+================================================================================

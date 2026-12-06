@@ -9,7 +9,7 @@
       "estado": "SIMULADO",
       "instagram_media_id": null,
       "permalink": null,
-      "timestamp": "2026-11-29T14:00:40.136Z",
+      "timestamp": "2026-11-29T10:00:40.136-04:00",
       "modo": "dry_run",
       "approval_id": "APR-DEMO-001",
       "content_hash": "sha256:e1ef9c43c01ae412a398cd6bc014f6f2508cd984d0b16b16811a44739dcbc1b6",
@@ -33,7 +33,7 @@
       "detail": {
         "verdict": "APROBADO",
         "score": 94,
-        "approved_at": "2026-11-29T14:00:26.254Z",
+        "approved_at": "2026-11-29T10:00:26.254-04:00",
         "expires_at": null
       }
     },
@@ -64,12 +64,12 @@
     }
   ],
   "error": null,
-  "started_at": "2026-11-29T14:00:38.515Z",
-  "finished_at": "2026-11-29T14:00:40.138Z",
+  "started_at": "2026-11-29T10:00:38.515-04:00",
+  "finished_at": "2026-11-29T10:00:40.138-04:00",
   "meta": {
     "run_id": "RUN-20261129140038-96305AD1",
     "agent_version": "1.0.0",
-    "mode": "dry_run",
+    "modo": "dry_run",
     "duration_ms": 1621
   }
 }

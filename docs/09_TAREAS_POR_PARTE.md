@@ -1,4 +1,4 @@
-# 09 · Tareas por parte (checklist de construcción)
+﻿# 09 · Tareas por parte (checklist de construcción)
 
 Este documento divide el proyecto en partes manejables. Cada parte tiene archivos,
 tareas y un criterio de aceptación. El código ya está implementado; use los checkboxes
@@ -119,7 +119,7 @@ enlace.
 
 **Archivos:** `ag_pub/service.py`, `ag_pub/main.py`, `ag_pub/asgi.py`
 
-- [x] `POST /invoke` y `GET /health`.
+- [x] `POST /webhook/ag-pub/invoke` y `GET /webhook/ag-pub/health`.
 - [x] Orden de validaciones.
 - [x] Idempotencia y duplicados.
 - [x] Modo `dry_run`.
@@ -137,7 +137,7 @@ enlace.
 
 **Archivos:** `tests/`, `docs/05`, `docs/matriz_pruebas.csv`
 
-- [x] 88 pruebas automatizadas.
+- [x] 97 pruebas automatizadas.
 - [x] Casos de entradas incompletas/inválidas.
 - [x] Casos de aprobación y hash.
 - [x] Casos de imagen y SSRF.
@@ -148,7 +148,7 @@ enlace.
 - [ ] Exportar la matriz a Excel/PDF.
 - [ ] Añadir casos manuales M-01…M-09 de `docs/05`.
 
-**Aceptado cuando:** 88/88 pasan y los casos manuales tienen evidencia.
+**Aceptado cuando:** 97/97 pasan y los casos manuales tienen evidencia.
 
 ---
 
@@ -225,5 +225,5 @@ publicación real sin intervención manual.
 
 ## Regla de oro
 
-> No agregar funcionalidad nueva si las 88 pruebas no pasan y la publicación real no está
+> No agregar funcionalidad nueva si las 97 pruebas no pasan y la publicación real no está
 > demostrada. Primero asegurar el flujo completo; después, mejoras.

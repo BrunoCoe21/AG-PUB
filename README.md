@@ -18,14 +18,14 @@ completa de la ejecución.
 
 | Componente | Estado |
 |---|---|
-| API `POST /invoke` + `GET /health` | ✅ implementada |
+| API `POST /webhook/ag-pub/invoke` + `GET /webhook/ag-pub/health` | ✅ implementada |
 | Validación de aprobación (`approval_id` + `content_hash`) | ✅ implementada |
 | Validación de imagen (HTTPS, JPEG, dimensiones, peso, hash) | ✅ implementada |
 | Publicación Graph API (contenedor → publicar → permalink) | ✅ implementada, pendiente credenciales reales |
 | Modo `dry_run` | ✅ implementado y probado |
 | Idempotencia y supresión de duplicados | ✅ implementada |
 | Persistencia y reconstrucción de ejecuciones | ✅ SQLite + vistas + endpoints |
-| Matriz de pruebas automatizada | ✅ 88 pruebas |
+| Matriz de pruebas automatizada | ✅ 97 pruebas |
 | Documentación de defensa, contrato y modelo de datos | ✅ en `docs/` |
 | Cuenta de Instagram real y token | ⏳ lo configura el equipo (ver `docs/07`) |
 | Publicación real de ensayo | ⏳ pendiente de credenciales |
@@ -57,7 +57,7 @@ uvicorn ag_pub.asgi:app --reload
 En otra terminal:
 
 ```powershell
-python scripts\demo_invoke.py --mode dry_run
+python scripts\demo_invoke.py --modo dry_run
 ```
 
 `dry_run` ejecuta **todas** las validaciones (incluida la descarga real de la imagen) pero
@@ -80,8 +80,9 @@ uvicorn ag_pub.asgi:app --reload
 
 | Método | Ruta | Descripción | Auth |
 |---|---|---|---|
-| `POST` | `/invoke` | Punto de invocación del contrato v1.0 | — |
-| `GET` | `/health` | Chequeo de estado (`200` ok / `503` degradado) | — |
+| `POST` | `/webhook/ag-pub/invoke` | Punto de invocación del contrato v1.0 | — |
+| `GET` | `/webhook/ag-pub/health` | Chequeo de estado (siempre `200`; estado en el cuerpo) | — |
+| `POST` | `/webhook/ag-pub-mock/invoke` | Mock sin efectos externos | — |
 | `GET` | `/metadata` | Ficha del agente para el registro del Orquestador | — |
 | `POST` | `/v1/approvals` | Registra una aprobación de AG-AUD (modo local) | `X-Admin-Key` |
 | `GET` | `/v1/approvals/{id}` | Consulta una aprobación registrada | `X-Admin-Key` |
@@ -98,7 +99,7 @@ endpoints `/v1/*` se deshabilitan (`503`).
 ## 4. Ejemplo mínimo de invocación
 
 ```bash
-curl -X POST http://127.0.0.1:8000/invoke \
+curl -X POST http://127.0.0.1:8000/webhook/ag-pub/invoke \
   -H "Content-Type: application/json" \
   -d @examples/request_dry_run.json
 ```
@@ -117,7 +118,7 @@ Respuesta (resumida):
       "estado": "SIMULADO",
       "instagram_media_id": null,
       "permalink": null,
-      "timestamp": "2026-11-29T14:00:40.136Z",
+      "timestamp": "2026-11-29T10:00:40.136-04:00",
       "modo": "dry_run",
       "approval_id": "APR-DEMO-001",
       "content_hash": "sha256:e1ef9c43..."
@@ -137,7 +138,7 @@ El ejemplo completo está en `examples/request_dry_run.json` y
 
 ```
 Orquestador
-   │  POST /invoke (asset_url, caption, alt_text, approval_id, content_hash, mode)
+   │  POST /webhook/ag-pub/invoke (asset_url, caption, alt_text, approval_id, content_hash, modo)
    ▼
 AG-PUB
    ├─ 1. Valida contrato y campos de contenido
@@ -176,7 +177,7 @@ Proyecto/
 ├── sql/                    # Esquema, consultas y evidencias
 ├── contracts/              # JSON Schemas del contrato
 ├── examples/               # Request/response/aprobación de ejemplo
-├── tests/                  # 88 pruebas automatizadas
+├── tests/                  # 97 pruebas automatizadas
 ├── scripts/                # Imagen demo, seed, invocación, validación
 ├── docs/                   # Ficha, arquitectura, datos, pruebas, defensa
 ├── samples/                # Imagen JPEG de demostración
@@ -191,7 +192,7 @@ Proyecto/
 pytest -q
 ```
 
-Resultado esperado: **88 passed**.
+Resultado esperado: **97 passed**.
 
 Cobertura por área:
 
@@ -255,6 +256,7 @@ Siga **`docs/07_GUIA_INSTAGRAM_META.md`**:
 | [`docs/07_GUIA_INSTAGRAM_META.md`](docs/07_GUIA_INSTAGRAM_META.md) | Configuración de Meta/Instagram paso a paso |
 | [`docs/08_DEFENSA.md`](docs/08_DEFENSA.md) | Guion de 10 minutos, demo y preguntas |
 | [`docs/09_TAREAS_POR_PARTE.md`](docs/09_TAREAS_POR_PARTE.md) | Checklist de construcción por partes y orden de estudio |
+| [`docs/10_ACUERDOS_INTEGRACION.md`](docs/10_ACUERDOS_INTEGRACION.md) | Rutas, `modo`, hash oficial, asset URL y flujo de aprobación |
 | [`PLAN_TRABAJO.md`](PLAN_TRABAJO.md) | Fases, tareas, roles, entregables y riesgos |
 
 ---

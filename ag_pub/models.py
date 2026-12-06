@@ -55,9 +55,9 @@ class PublishInput(BaseModel):
     caption: str
     approval_id: str
     content_hash: str
-    mode: Literal["real", "dry_run"] = Field(
-        default="dry_run",
+    modo: Literal["real", "dry_run"] = Field(
         validation_alias=AliasChoices("modo", "mode"),
+        description="Interruptor de pruebas: 'real' publica; 'dry_run' solo valida.",
     )
 
     # Opcionales

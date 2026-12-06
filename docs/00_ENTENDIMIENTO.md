@@ -74,7 +74,7 @@ entrega la evidencia al Orquestador.
 
 | Revisión | Peso especialista | Qué evalúa | Cómo la cubrimos |
 |---|---|---|---|
-| **A · Agente individual** | 30 % | Ficha, IA, gestión de datos, interoperabilidad, defensa, bitácora | Ficha completa, 88 pruebas, SQL, contrato, bitácora |
+| **A · Agente individual** | 30 % | Ficha, IA, gestión de datos, interoperabilidad, defensa, bitácora | Ficha completa, 97 pruebas, SQL, contrato, bitácora |
 | **B · Flujo completo** | 70 % | WhatsApp → Instagram, calidad, integración, orquestación, trazabilidad, generalidad | Publicación real + integración con AG-ORQ/AUD |
 
 ### Criterios de la Revisión A y su evidencia
@@ -84,7 +84,7 @@ entrega la evidencia al Orquestador.
 | Diseño y especificación | 15 % | `docs/01`, `docs/02`, `contracts/` |
 | Implementación y calidad de IA | 25 % | `ag_pub/`, validaciones deterministas, pruebas |
 | Gestión de datos | 20 % | `sql/schema.sql`, `docs/03`, endpoints de traza |
-| Interoperabilidad y pruebas | 15 % | Contrato v1.0, 88 tests, `docs/05` |
+| Interoperabilidad y pruebas | 15 % | Contrato v1.0, 97 tests, `docs/05` |
 | Defensa individual | 15 % | `docs/08` (preguntas y respuestas) |
 | Bitácora de IA | 10 % | `docs/06` |
 

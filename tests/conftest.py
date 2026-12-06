@@ -172,7 +172,7 @@ def invoke_payload(
         "alt_text": approval["alt_text"],
         "approval_id": approval["approval_id"],
         "content_hash": approval["content_hash"],
-        "mode": mode,
+        "modo": mode,
         "hashtags": ["#RetailVenture", "#Deporte", "#Liquidacion"],
     }
     payload_input.update(input_overrides)
@@ -190,4 +190,4 @@ def invoke_payload(
 
 
 def post_invoke(client: TestClient, payload: dict[str, Any]):
-    return client.post("/invoke", json=payload)
+    return client.post("/webhook/ag-pub/invoke", json=payload)

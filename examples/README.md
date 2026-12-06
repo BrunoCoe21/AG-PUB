@@ -3,7 +3,7 @@
 | Archivo | Uso |
 |---|---|
 | `approval_register.json` | Cuerpo para `POST /v1/approvals` (registro local de AG-AUD) |
-| `request_dry_run.json` | Cuerpo para `POST /invoke` en modo `dry_run` |
+| `request_dry_run.json` | Cuerpo para `POST /webhook/ag-pub/invoke` en modo `dry_run` |
 | `response_completed.json` | Respuesta real de referencia |
 
 ## Importante sobre fechas y hash

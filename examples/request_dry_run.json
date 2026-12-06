@@ -12,9 +12,9 @@
     "alt_text": "Pieza gráfica con fondo degradado oscuro y rojo, texto 'Liquidación deportiva' y la promoción 'Hasta 20% off'.",
     "approval_id": "APR-DEMO-001",
     "content_hash": "sha256:e1ef9c43c01ae412a398cd6bc014f6f2508cd984d0b16b16811a44739dcbc1b6",
-    "mode": "dry_run",
+    "modo": "dry_run",
     "hashtags": ["#RetailVenture", "#Deporte", "#Liquidacion"],
     "idempotency_key": "demo-dry-run-001"
   },
-  "sent_at": "2026-11-29T14:00:00-04:00"
+  "sent_at": "2026-11-29T10:00:00-04:00"
 }

@@ -29,7 +29,7 @@ APPROVAL_ID = "APR-DEMO-001"
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["real", "dry_run"], default="dry_run")
+    parser.add_argument("--modo", "--mode", dest="mode", choices=["real", "dry_run"], default="dry_run")
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--approval-id", default=APPROVAL_ID)
     parser.add_argument("--idempotency-key", default=None)
@@ -57,14 +57,14 @@ def main() -> None:
             "alt_text": approval["alt_text"],
             "approval_id": approval["approval_id"],
             "content_hash": approval["content_hash"],
-            "mode": args.mode,
+            "modo": args.mode,
             "hashtags": ["#RetailVenture", "#Deporte", "#Liquidacion"],
             **({"idempotency_key": args.idempotency_key} if args.idempotency_key else {}),
         },
         "sent_at": "2026-01-15T14:32:10-04:00",
     }
 
-    response = httpx.post(f"{args.url.rstrip('/')}/invoke", json=payload, timeout=120)
+    response = httpx.post(f"{args.url.rstrip('/')}/webhook/ag-pub/invoke", json=payload, timeout=120)
     print(f"HTTP {response.status_code}")
     print(json.dumps(response.json(), ensure_ascii=False, indent=2))
 

@@ -60,7 +60,7 @@ sale, qué se guarda y cómo se demuestra.
   - algoritmo de `content_hash`;
   - necesidad de un registro de aprobaciones (local o remoto);
   - campos obligatorios de la aprobación;
-  - semántica de `mode` (`real`/`dry_run`).
+  - semántica de `modo` (`real`/`dry_run`).
 - [ ] Acordar con AG-AUD y AG-ORQ cómo se publica/consulta la aprobación.
 - [ ] Confirmar `contract_version` y `agent_id` en el registro de agentes.
 - [ ] Entregar mocks de entrada/salida:
@@ -74,9 +74,9 @@ rechazado. Mitigación: usar `POST /v1/tools/content-hash` como referencia únic
 
 ### Fase A3 · Implementación y pruebas individuales (✅ base lista, ⏳ pruebas reales)
 
-- [x] Punto de invocación `POST /invoke` y `GET /health`.
+- [x] Punto de invocación `POST /webhook/ag-pub/invoke` y `GET /webhook/ag-pub/health`.
 - [x] Validación de entrada/salida contra el esquema.
-- [x] Matriz automatizada de 88 casos.
+- [x] Matriz automatizada de 97 casos.
 - [x] `dry_run` sin efectos externos.
 - [x] Modo `real` con Graph API y cliente mock para pruebas.
 - [ ] Ejecutar `dry_run` con la URL real de la imagen del equipo.
@@ -84,7 +84,7 @@ rechazado. Mitigación: usar `POST /v1/tools/content-hash` como referencia únic
 - [ ] Exportar matriz a PDF/Excel (`docs/matriz_pruebas.csv` → Excel).
 - [ ] Revisar logs y base después de cada prueba.
 
-**Comando:** `pytest -q` → 88 passed.
+**Comando:** `pytest -q` → 97 passed.
 
 ### Fase A4 · Integración progresiva y ensayo general (⏳)
 

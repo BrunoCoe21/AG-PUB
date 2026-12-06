@@ -87,7 +87,7 @@ def main() -> None:
     print()
     print("Siguiente paso:")
     print("  1) uvicorn ag_pub.asgi:app --reload")
-    print("  2) python scripts/demo_invoke.py --mode dry_run")
+    print("  2) python scripts/demo_invoke.py --modo dry_run")
     print()
     print("Para publicación real, suba samples/demo_promo.jpg a un hosting HTTPS público")
     print("y exporte DEMO_ASSET_URL con esa URL antes de ejecutar este script.")

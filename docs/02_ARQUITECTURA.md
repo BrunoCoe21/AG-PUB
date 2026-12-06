@@ -5,8 +5,8 @@
 ```mermaid
 flowchart TB
     subgraph API["Capa API · FastAPI"]
-        INV["POST /invoke"]
-        HEALTH["GET /health"]
+        INV["POST /webhook/ag-pub/invoke"]
+        HEALTH["GET /webhook/ag-pub/health"]
         ADMIN["/v1/approvals · /v1/publications · /v1/executions"]
         TOOLS["POST /v1/tools/content-hash"]
     end
@@ -69,7 +69,7 @@ sequenceDiagram
     participant I as Instagram
     participant D as SQLite
 
-    O->>P: POST /invoke (approval_id, hash, asset, caption, mode=real)
+    O->>P: POST /webhook/ag-pub/invoke (approval_id, hash, asset, caption, modo=real)
     P->>D: INSERT agent_runs (in_progress)
     P->>P: validar contrato + contenido
     P->>A: resolver approval_id
@@ -284,7 +284,7 @@ Lista completa en `.env.example`.
 - `run_id` y `execution_id` en la respuesta y en la base.
 - Intentos por etapa con duración y `http_status`/`ig_code`.
 - Vistas SQL para fallas, duraciones y publicaciones por perfil.
-- `GET /health` verifica la base; `instagram_configured` avisa si faltan credenciales.
+- `GET /webhook/ag-pub/health` verifica la base; `instagram_configured` avisa si faltan credenciales.
 
 ---
 
@@ -292,7 +292,7 @@ Lista completa en `.env.example`.
 
 | Prueba | Qué demuestra |
 |---|---|
-| 88 tests automatizados | Contrato, datos, errores, idempotencia, seguridad |
+| 97 tests automatizados | Contrato, datos, errores, idempotencia, seguridad |
 | Adaptador mock | El flujo real se prueba sin publicar |
 | `dry_run` | Todas las validaciones sin efectos externos |
 | Inyección de fallas de Graph | Mapeo correcto de errores y persistencia |
@@ -309,7 +309,7 @@ Lista completa en `.env.example`.
 └──────────────────────┘                      │  - WhatsApp channel      │
                                               │  - registro de agentes   │
                                               └───────────┬──────────────┘
-                                                          │ POST /invoke
+                                                          │ POST /webhook/ag-pub/invoke
                                                           ▼
                                               ┌──────────────────────────┐
                                               │ AG-PUB :8000             │

@@ -120,7 +120,7 @@ class PublisherService:
             iteration=req.iteration,
             step=req.step,
             business_profile_id=req.business_profile_id,
-            mode=req.input.mode,
+            mode=req.input.modo,
             request=req.model_dump(mode="json"),
             received_at=started_at,
         )
@@ -232,7 +232,7 @@ class PublisherService:
 
             # 5. Duplicados -----------------------------------------------
             stage, stage_started_at, stage_t0 = "check_duplicates", now_iso(), time.perf_counter()
-            if req.input.mode == "real":
+            if req.input.modo == "real":
                 previous = repository.find_publication_by_approval(conn, approval.approval_id)
                 if previous is not None:
                     if previous["estado"] == "PUBLICADO":
@@ -320,7 +320,7 @@ class PublisherService:
                     asset_sha256=media_info.sha256,
                     caption=caption,
                     alt_text=alt_text or None,
-                    mode=req.input.mode,
+                    mode=req.input.modo,
                     created_at=now_iso(),
                     metadata={"asset": media_info.to_dict()},
                 )
@@ -351,10 +351,10 @@ class PublisherService:
             )
 
             # 9. Publicar o simular ---------------------------------------
-            stage = "publish" if req.input.mode == "real" else "simulate"
+            stage = "publish" if req.input.modo == "real" else "simulate"
             stage_started_at, stage_t0 = now_iso(), time.perf_counter()
             result = None
-            if req.input.mode == "real":
+            if req.input.modo == "real":
                 try:
                     result = self.instagram.publish(asset_url, caption, alt_text or None)
                 except InstagramClientError as exc:
@@ -427,7 +427,7 @@ class PublisherService:
                     "instagram_media_id": result.media_id if result else None,
                     "permalink": result.permalink if result else None,
                     "timestamp": finished_at,
-                    "modo": req.input.mode,
+                    "modo": req.input.modo,
                     "approval_id": approval.approval_id,
                     "content_hash": content_hash,
                     "asset_url": asset_url,
@@ -837,7 +837,7 @@ class PublisherService:
             "iteration": req.iteration,
             "approval_id": req.input.approval_id,
             "content_hash": content_hash,
-            "mode": req.input.mode,
+            "modo": req.input.modo,
             "asset_url": asset_url,
         }
         if req.input.idempotency_key:
@@ -872,7 +872,7 @@ class PublisherService:
                 "instagram_media_id": previous.get("instagram_media_id"),
                 "permalink": previous.get("permalink"),
                 "timestamp": previous.get("published_at"),
-                "modo": req.input.mode,
+                "modo": req.input.modo,
                 "approval_id": previous.get("approval_id"),
                 "content_hash": previous.get("content_hash"),
                 "duplicate_of": previous["publication_id"],
@@ -995,7 +995,7 @@ class PublisherService:
             "meta": {
                 "run_id": run_id,
                 "agent_version": self.settings.agent_version,
-                "mode": req.input.mode,
+                "modo": req.input.modo,
                 "duration_ms": duration_ms,
             },
         }

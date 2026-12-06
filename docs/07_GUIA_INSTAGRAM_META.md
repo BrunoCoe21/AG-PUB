@@ -204,7 +204,7 @@ uvicorn ag_pub.asgi:app --reload
 Verificar:
 
 ```bash
-curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/webhook/ag-pub/health
 ```
 
 Debe mostrar `"instagram_configured": true` (salvo que se use el adaptador `mock`).
@@ -235,8 +235,8 @@ Para usar esa URL en la demo:
 ```powershell
 $env:DEMO_ASSET_URL="https://TU-URL/demo_promo.jpg"
 python scripts/seed_demo.py
-python scripts/demo_invoke.py --mode dry_run
-python scripts/demo_invoke.py --mode real
+python scripts/demo_invoke.py --modo dry_run
+python scripts/demo_invoke.py --modo real
 ```
 
 > Si cambia la URL, se debe **volver a registrar la aprobación** (el hash incluye la URL).
@@ -295,9 +295,9 @@ python scripts/demo_invoke.py --mode real
 - [ ] Imagen JPEG subida a un hosting HTTPS público.
 - [ ] `scripts/check_asset.py` devuelve JPEG válido.
 - [ ] `seed_demo.py` registra la aprobación con la URL correcta.
-- [ ] `demo_invoke.py --mode dry_run` devuelve `SIMULADO`.
-- [ ] `demo_invoke.py --mode real` devuelve `PUBLICADO` + `permalink`.
-- [ ] `GET /health` muestra `instagram_configured: true`.
+- [ ] `demo_invoke.py --modo dry_run` devuelve `SIMULADO`.
+- [ ] `demo_invoke.py --modo real` devuelve `PUBLICADO` + `permalink`.
+- [ ] `GET /webhook/ag-pub/health` muestra `instagram_configured: true`.
 - [ ] `.env` está en `.gitignore` y no se subió al repositorio.
 
 ---

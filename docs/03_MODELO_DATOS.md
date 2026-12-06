@@ -13,7 +13,7 @@ datos: **fuentes, modelo, persistencia, consulta, intercambio, trazabilidad y ev
 | **Modelo** | ¿Cómo representa y estructura la información? | 5 tablas relacionales + 4 vistas; JSON solo como snapshot de entrada/salida |
 | **Persistencia** | ¿Qué conserva y por qué? | Ejecuciones, aprobaciones usadas, publicaciones, intentos y claves de idempotencia; se conserva la evidencia, no el binario |
 | **Consulta** | ¿Cómo recupera los datos y filtra vigencia? | Consultas por `execution_id`, `approval_id`, `content_hash`, estado y fechas; TTL de aprobación e idempotencia |
-| **Intercambio** | ¿Cómo recibe y entrega según el contrato? | `POST /invoke` y respuesta JSON v1.0; `data_sources[]` con cada fuente |
+| **Intercambio** | ¿Cómo recibe y entrega según el contrato? | `POST /webhook/ag-pub/invoke` y respuesta JSON v1.0; `data_sources[]` con cada fuente |
 | **Trazabilidad** | ¿Qué hizo, con qué datos y con qué resultado? | `agent_runs` + `publication_attempts` + respuesta guardada; reconstruible por endpoint |
 | **Evidencia** | ¿Cómo demuestra que no inventó? | Hash del contenido, snapshot aprobado, hash binario del asset, IDs y enlaces de Instagram |
 
@@ -89,7 +89,7 @@ erDiagram
 
 ### 3.1 `agent_runs` — traza propia de cada invocación
 
-Una fila **por cada `POST /invoke`**, incluso si falla en validación. Es la base para
+Una fila **por cada `POST /webhook/ag-pub/invoke`**, incluso si falla en validación. Es la base para
 reconstruir qué recibió y qué respondió el agente.
 
 | Columna | Tipo | Restricción | Propósito |
@@ -99,15 +99,15 @@ reconstruir qué recibió y qué respondió el agente.
 | `iteration` | INTEGER | NOT NULL, default 1 | Ciclo de corrección |
 | `step` | INTEGER | nullable | Posición en el flujo |
 | `business_profile_id` | TEXT | nullable | Perfil de negocio |
-| `mode` | TEXT | CHECK `real`/`dry_run` | Modo solicitado |
+| `mode` | TEXT | CHECK `real`/`dry_run` | Modo solicitado (columna interna; el contrato usa `modo`) |
 | `idempotency_key` | TEXT | indexada | Clave calculada o del cliente |
 | `request_json` | TEXT | NOT NULL | Cuerpo completo recibido, incluidos campos extra del contrato (sin secretos) |
 | `response_json` | TEXT | nullable | Respuesta completa devuelta |
 | `status` | TEXT | CHECK | `in_progress`, `completed`, `needs_info`, `rejected`, `failed` |
 | `error_code` | TEXT | nullable | Código del contrato |
 | `warnings_json` | TEXT | nullable | Advertencias |
-| `received_at` | TEXT | NOT NULL | ISO-8601 UTC |
-| `finished_at` | TEXT | nullable | ISO-8601 UTC |
+| `received_at` | TEXT | NOT NULL | ISO-8601 con zona -04:00 |
+| `finished_at` | TEXT | nullable | ISO-8601 con zona -04:00 |
 | `duration_ms` | INTEGER | nullable | Duración total |
 
 Índices: `(execution_id, received_at)`, `(status, received_at)`, `(idempotency_key)`.
@@ -157,7 +157,7 @@ requiere una nueva aprobación.
 | `asset_sha256` | TEXT | nullable | Hash del archivo descargado |
 | `caption` | TEXT | NOT NULL | Texto publicado |
 | `alt_text` | TEXT | nullable | Alt publicado |
-| `mode` | TEXT | CHECK `real`/`dry_run` | Modo |
+| `mode` | TEXT | CHECK `real`/`dry_run` | Modo (columna interna; el contrato usa `modo`) |
 | `estado` | TEXT | CHECK | `EN_PROCESO`, `PUBLICADO`, `SIMULADO`, `SUPRIMIDO_DUPLICADO`, `FALLIDO` |
 | `instagram_container_id` | TEXT | nullable | Contenedor de Graph API |
 | `instagram_media_id` | TEXT | nullable | Evidencia principal |

@@ -40,7 +40,11 @@
     },
     "input": {
       "type": "object",
-      "required": ["asset_url", "caption", "approval_id", "content_hash", "mode"],
+      "required": ["asset_url", "caption", "approval_id", "content_hash"],
+      "anyOf": [
+        {"required": ["modo"]},
+        {"required": ["mode"]}
+      ],
       "additionalProperties": true,
       "properties": {
         "asset_url": {
@@ -67,9 +71,15 @@
           "type": "string",
           "pattern": "^(sha256:)?[a-fA-F0-9]{64}$"
         },
+        "modo": {
+          "type": "string",
+          "enum": ["real", "dry_run"],
+          "description": "Interruptor de pruebas. Obligatorio (o su alias 'mode')."
+        },
         "mode": {
           "type": "string",
-          "enum": ["real", "dry_run"]
+          "enum": ["real", "dry_run"],
+          "description": "Alias de compatibilidad de 'modo'; se acepta pero no se documenta como principal."
         },
         "asset_sha256": {
           "type": ["string", "null"],

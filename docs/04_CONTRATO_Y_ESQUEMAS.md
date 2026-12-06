@@ -4,12 +4,24 @@ Este documento complementa el contrato base de la sección (enunciado, Sección 
 elimina ni renombra campos obligatorios: **solo agrega precisión** donde el contrato base
 dejaba ambigüedad.
 
+### Rutas convenidas con el Orquestador
+
+| Método | Ruta | Uso |
+|---|---|---|
+| `POST` | `/webhook/ag-pub/invoke` | Invocación del agente |
+| `GET` | `/webhook/ag-pub/health` | Health check |
+| `POST` | `/webhook/ag-pub-mock/invoke` | Mock sin efectos externos |
+| `POST` / `GET` | `/invoke` / `/health` | Alias de compatibilidad |
+
+Todas las respuestas del contrato son **HTTP 200**; el resultado se lee en `status`.
+Las fechas se expresan en ISO-8601 con zona `-04:00`.
+
 ---
 
 ## 1. Invocación
 
 ```http
-POST /invoke
+POST /webhook/ag-pub/invoke
 Content-Type: application/json
 ```
 
@@ -28,7 +40,7 @@ Content-Type: application/json
     "alt_text": "Descripción de la imagen para accesibilidad",
     "approval_id": "APR-0007",
     "content_hash": "sha256:...",
-    "mode": "real"
+    "modo": "real"
   },
   "sent_at": "2026-01-15T14:32:10-04:00"
 }
@@ -43,7 +55,7 @@ Content-Type: application/json
 | `alt_text` | string ≤ 1000 | no | Texto alternativo |
 | `approval_id` | string | sí | Aprobación de AG-AUD |
 | `content_hash` | string | sí | Hash canónico del contenido |
-| `mode` | `real` \| `dry_run` | sí | Publicar o solo validar |
+| `modo` | `real` \| `dry_run` | **sí** | Publicar o solo validar (`mode` se acepta como alias) |
 | `asset_sha256` | string | no | Hash binario del archivo |
 | `hashtags` | string[] ≤ 30 | no | Declarativos; no se anexan automáticamente |
 | `brand_voice` | string/object | no | Solo preflight IA |
@@ -71,7 +83,7 @@ Content-Type: application/json
       "estado": "PUBLICADO",
       "instagram_media_id": "17895695668004550",
       "permalink": "https://www.instagram.com/p/ABC123/",
-      "timestamp": "2026-01-15T14:32:19.000Z",
+      "timestamp": "2026-01-15T10:32:19.000-04:00",
       "modo": "real",
       "approval_id": "APR-0007",
       "content_hash": "sha256:...",
@@ -90,12 +102,12 @@ Content-Type: application/json
   ],
   "warnings": [],
   "error": null,
-  "started_at": "2026-01-15T14:32:10.000Z",
-  "finished_at": "2026-01-15T14:32:19.000Z",
+  "started_at": "2026-01-15T10:32:10.000-04:00",
+  "finished_at": "2026-01-15T10:32:19.000-04:00",
   "meta": {
     "run_id": "RUN-20260115143210-11223344",
     "agent_version": "1.0.0",
-    "mode": "real",
+    "modo": "real",
     "duration_ms": 9000
   }
 }
@@ -106,7 +118,7 @@ Content-Type: application/json
 | Valor | Cuándo |
 |---|---|
 | `completed` | Publicado, simulado o duplicado suprimido |
-| `needs_info` | Falta información en `input`; `output.missing_fields` |
+| `needs_info` | Falta información en `input`; `output.missing_info` |
 | `failed` | Error controlado; ver `error` |
 
 `rejected` **no lo emite AG-PUB**: es exclusivo de AG-AUD.
@@ -152,10 +164,10 @@ persistencia).
 | Situación | HTTP | Cuerpo |
 |---|---|---|
 | Resultado de dominio (`completed`, `needs_info`, `failed`) | **200** | Sobre del contrato |
-| Falla interna no controlada | 500 | Sobre con `INTERNAL_ERROR` |
+| Falla interna no controlada | 200 | Sobre con `INTERNAL_ERROR` (el contrato siempre lee `status`) |
 | Endpoint admin sin clave | 401 | `{"detail": "..."}` |
 | Admin deshabilitado | 503 | `{"detail": "..."}` |
-| `GET /health` degradado | 503 | Estado del agente |
+| `GET /webhook/ag-pub/health` degradado | 200 | Estado con `status: "degraded"` |
 
 **¿Por qué 200 en errores de dominio?** Porque el contrato define `status` y `error`
 dentro del cuerpo; así el Orquestador siempre puede registrar la respuesta sin depender
@@ -230,11 +242,13 @@ curl -X POST http://127.0.0.1:8000/v1/tools/content-hash \
 > usarlo (o replicar exactamente el algoritmo) para calcular el hash que enviarán.
 
 ### 4.5 Por qué incluir `asset_url` y `asset_sha256`
-
 - `asset_url`: evita aprobar una imagen y publicar otra.
 - `asset_sha256`: detecta que el archivo en esa URL cambió después de la auditoría
   (defensa anti-tampering). Es opcional porque no todos los equipos lo generan, pero se
   recomienda.
+
+> **Vector oficial para AG-AUD:** `docs/10_ACUERDOS_INTEGRACION.md`, sección 3.2.
+> La prueba que lo bloquea es `tests/test_hashing.py::test_ag_aud_reference_vector`.
 
 ---
 
@@ -268,8 +282,8 @@ Content-Type: application/json
   "asset_sha256": null,
   "audit_agent_id": "AG-AUD",
   "audit_agent_version": "1.0.0",
-  "approved_at": "2026-01-15T14:30:00Z",
-  "expires_at": "2026-01-16T14:30:00Z"
+  "approved_at": "2026-01-15T10:30:00-04:00",
+  "expires_at": "2026-01-16T10:30:00-04:00"
 }
 ```
 
@@ -336,7 +350,7 @@ Respuesta esperada (mismos campos que 5.1):
 
 ```
 IDK = SHA256(agent_id | execution_id | iteration | approval_id |
-             content_hash | mode | asset_url)
+             content_hash | modo | asset_url)
 ```
 
 ### 6.2 Comportamiento
@@ -379,7 +393,7 @@ válida).
 - Agregar campos opcionales **no** requiere cambiar versión (los esquemas permiten
   `additionalProperties`).
 - Eliminar/renombrar un campo obligatorio **sí** requiere `2.0` y acuerdo de la sección.
-- El `agent_version` de AG-PUB se reporta en `/health`, `/metadata` y `meta`.
+- El `agent_version` de AG-PUB se reporta en `/webhook/ag-pub/health`, `/metadata` y `meta`.
 
 ---
 

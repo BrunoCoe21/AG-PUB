@@ -51,7 +51,7 @@ aprobado**, y en dejar la prueba de lo que ocurrió.
 
 ```mermaid
 flowchart TD
-    ORQ[AG-ORQ] -->|"POST /invoke<br/>asset_url, caption, alt_text,<br/>approval_id, content_hash, mode"| PUB[AG-PUB]
+    ORQ[AG-ORQ] -->|"POST /webhook/ag-pub/invoke<br/>asset_url, caption, alt_text,<br/>approval_id, content_hash, modo"| PUB[AG-PUB]
     AUD[AG-AUD] -.->|"registro de aprobación<br/>(local o remoto)"| PUB
     PUB -->|"GET/POST Graph API"| IG[(Instagram)]
     PUB -->|"200 completed/failed/needs_info<br/>+ evidencia + data_sources"| ORQ
@@ -104,7 +104,7 @@ flowchart TD
 | `caption` | string | **sí** | ≤ 2.200 caracteres, incluidos hashtags; se publica tal cual (normalizado) |
 | `approval_id` | string | **sí** | Debe existir y estar `APROBADO` |
 | `content_hash` | string | **sí** | `sha256:<64 hex>`; debe coincidir con el aprobado y el recalculado |
-| `mode` | `real` \| `dry_run` | **sí** | `real` publica; `dry_run` solo valida |
+| `modo` | `real` \| `dry_run` | **sí** | `real` publica; `dry_run` solo valida (`mode` es alias) |
 | `alt_text` | string | no | ≤ 1.000 caracteres; se recomienda para accesibilidad |
 | `asset_sha256` | string | no | SHA-256 del archivo; si existe, se verifica contra la descarga |
 | `hashtags` | string[] | no | ≤ 30; si no están en el caption se advierte (no se añaden) |
@@ -114,7 +114,7 @@ flowchart TD
 | `allow_duplicate_content` | boolean | no | Fuerza publicación aunque el mismo contenido ya haya salido |
 
 **Campos faltantes:** si falta un campo obligatorio *dentro de `input`*, la respuesta es
-`needs_info` con `output.missing_fields`. Si el sobre está malformado, es `failed` con
+`needs_info` con `output.missing_info`. Si el sobre está malformado, es `failed` con
 `INVALID_INPUT`.
 
 > Los campos extra que envíe el Orquestador (por ejemplo, remitente o id del mensaje de
@@ -194,7 +194,7 @@ GET  /{media_id}?fields=permalink → permalink (best effort)
 ### 5.5 Idempotencia y duplicados
 
 - **Clave de idempotencia:** `idempotency_key` del cliente si existe; si no, huella de
-  `execution_id + iteration + approval_id + content_hash + mode + asset_url`.
+  `execution_id + iteration + approval_id + content_hash + modo + asset_url`.
 - **Misma aprobación:** máximo una publicación activa por modo (índice único parcial en SQLite).
 - **Mismo contenido:** política configurable:
   - `warn` (default): publica y advierte;
@@ -263,12 +263,12 @@ agent_runs 1──1 idempotency_keys (por clave)
   "data_sources": [],
   "warnings": [],
   "error": null,
-  "started_at": "2026-01-15T14:32:10.000Z",
-  "finished_at": "2026-01-15T14:32:19.000Z",
+  "started_at": "2026-01-15T10:32:10.000-04:00",
+  "finished_at": "2026-01-15T10:32:19.000-04:00",
   "meta": {
     "run_id": "RUN-...",
     "agent_version": "1.0.0",
-    "mode": "real",
+    "modo": "real",
     "duration_ms": 9000
   }
 }
@@ -286,7 +286,7 @@ AG-AUD y AG-PUB nunca lo emite.)
     "estado": "PUBLICADO",
     "instagram_media_id": "17895695668004550",
     "permalink": "https://www.instagram.com/p/ABC123/",
-    "timestamp": "2026-01-15T14:32:19.000Z",
+    "timestamp": "2026-01-15T10:32:19.000-04:00",
     "modo": "real",
     "approval_id": "APR-0007",
     "content_hash": "sha256:...",
@@ -311,7 +311,7 @@ AG-AUD y AG-PUB nunca lo emite.)
 | `SIMULADO` | `dry_run`: validaciones completas, sin llamada a Instagram |
 | `SUPRIMIDO_DUPLICADO` | No se publicó porque ya existía una publicación equivalente |
 
-En error, `output` puede incluir `missing_fields`; la publicación fallida queda en la
+En error, `output` puede incluir `missing_info`; la publicación fallida queda en la
 base como `FALLIDO` con su `error_code`.
 
 ### 7.3 `data_sources` (evidencia anti-alucinación)
@@ -468,7 +468,8 @@ LLM creativo. La bitácora (`docs/06`) documenta el uso real y su validación.
 6. El `permalink` puede no estar disponible inmediatamente; se devuelve `null` con
    warning y el `media_id` sigue siendo evidencia.
 7. SQLite es suficiente para la demo; para producción se migra a PostgreSQL.
-8. La zona horaria se normaliza a UTC; las fechas se devuelven en ISO-8601 con `Z`.
+8. La zona horaria se normaliza a **-04:00** (Venezuela); las fechas se devuelven en
+   ISO-8601 con ese offset.
 
 ---
 

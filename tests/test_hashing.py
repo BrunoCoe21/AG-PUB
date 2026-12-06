@@ -57,3 +57,19 @@ def test_sha256_is_utf8_stable():
         '{"alt_text":"texto","asset_url":"https://x/y.jpg","caption":"ñandú 🚀"}'.encode("utf-8")
     ).hexdigest()
     assert value == f"sha256:{expected}"
+
+
+def test_ag_aud_reference_vector():
+    """Vector oficial para que AG-AUD reproduzca el hash sin ambigüedad."""
+    asset_url = "https://cdn.example.com/promo.jpg"
+    caption = "Liquidación 20% OFF\n#RetailVenture"
+    alt_text = "Pieza gráfica con la promoción"
+
+    assert compute_content_hash(asset_url, caption, alt_text) == (
+        "sha256:8fa978782eae34e0872bb8f13f4666029ce0d8a67268244be8e05f67bac82665"
+    )
+    assert canonical_payload(asset_url, caption, alt_text) == {
+        "asset_url": asset_url,
+        "caption": caption,
+        "alt_text": alt_text,
+    }

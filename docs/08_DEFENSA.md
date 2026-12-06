@@ -38,7 +38,7 @@ sección. El objetivo no es leer diapositivas, sino demostrar que el agente func
 ### 2.1 Salud y metadatos
 
 ```bash
-curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/webhook/ag-pub/health
 curl http://127.0.0.1:8000/metadata
 ```
 
@@ -47,7 +47,7 @@ Señalar: `db: ok`, `instagram_configured: true`, `contract_version: 1.0`.
 ### 2.2 Simulación (`dry_run`)
 
 ```bash
-python scripts/demo_invoke.py --mode dry_run
+python scripts/demo_invoke.py --modo dry_run
 ```
 
 Señalar en la respuesta:
@@ -60,7 +60,7 @@ Señalar en la respuesta:
 ### 2.3 Publicación real
 
 ```bash
-python scripts/demo_invoke.py --mode real
+python scripts/demo_invoke.py --modo real
 ```
 
 Señalar:
@@ -94,8 +94,8 @@ cuánto tardó”.
 ### 2.5 F9 · duplicado
 
 ```bash
-python scripts/demo_invoke.py --mode real --idempotency-key defensa-001
-python scripts/demo_invoke.py --mode real --idempotency-key defensa-001
+python scripts/demo_invoke.py --modo real --idempotency-key defensa-001
+python scripts/demo_invoke.py --modo real --idempotency-key defensa-001
 ```
 
 La segunda respuesta debe tener `meta.idempotent_replay: true` y el **mismo**
@@ -118,7 +118,7 @@ Dos formas de demostrarlo:
    `media_publish` exige revisión manual.
 
 2. **En vivo** (con un entorno aparte): poner un token inválido en `.env`, reiniciar,
-   invocar `--mode real`, mostrar `failed` y la fila `FALLIDO`. Restaurar el token.
+   invocar `--modo real`, mostrar `failed` y la fila `FALLIDO`. Restaurar el token.
 
 ### 2.7 F7 · prompt injection
 
@@ -166,7 +166,7 @@ canónico, snapshot de la aprobación, URL y SHA-256 del archivo. Toda fuente va
 `approval_id`, estado o `GET /v1/executions/{id}`.
 
 **4. ¿Qué hace si recibe información incompleta o inválida?**  
-Si falta un campo de `input`, `needs_info` con `missing_fields`. Si el formato es
+Si falta un campo de `input`, `needs_info` con `missing_info`. Si el formato es
 inválido, `failed / INVALID_INPUT`. Si el asset no cumple, error específico
 (`asset_format`, `asset_aspect_ratio`, etc.). Nunca completa datos por su cuenta.
 
@@ -269,7 +269,7 @@ reintento que duplique; se revisa manualmente.
 
 ## 6. Checklist final antes de la defensa
 
-- [ ] `pytest -q` → 88 passed en la máquina de la demo.
+- [ ] `pytest -q` → 97 passed en la máquina de la demo.
 - [ ] Servidor levanta desde cero con `.env` de demo.
 - [ ] Aprobación registrada y `dry_run` reproducible.
 - [ ] Publicación real de ensayo con enlace guardado.

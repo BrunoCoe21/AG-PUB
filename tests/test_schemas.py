@@ -28,3 +28,19 @@ def test_response_example_matches_contract_schema():
 
 def test_approval_example_matches_approval_schema():
     validate("approval_register.json", "approval.v1.schema.json")
+
+
+def test_request_schema_accepts_mode_alias():
+    instance = load(ROOT / "examples" / "request_dry_run.json")
+    instance["input"]["mode"] = instance["input"].pop("modo")
+    schema = load(ROOT / "contracts" / "invoke_request.v1.schema.json")
+    jsonschema.validate(instance=instance, schema=schema)
+
+
+def test_response_schema_accepts_missing_info():
+    instance = load(ROOT / "examples" / "response_completed.json")
+    instance["status"] = "needs_info"
+    instance["output"] = {"missing_info": ["input.modo"]}
+    instance["error"] = None
+    schema = load(ROOT / "contracts" / "invoke_response.v1.schema.json")
+    jsonschema.validate(instance=instance, schema=schema)

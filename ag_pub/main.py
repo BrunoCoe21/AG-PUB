@@ -173,7 +173,7 @@ def create_app(
 
         execution_id = str(body.get("execution_id") or "EXE-MOCK-0001")
         raw_input = body.get("input") if isinstance(body.get("input"), dict) else {}
-        modo = raw_input.get("modo") or raw_input.get("mode") or "dry_run"
+        requested_modo = raw_input.get("modo") or raw_input.get("mode") or "dry_run"
         asset_url = raw_input.get("asset_url") or "https://example.com/mock_post.jpg"
         caption = raw_input.get("caption") or "Publicación de prueba mock."
         alt_text = raw_input.get("alt_text") or ""
@@ -182,6 +182,22 @@ def create_app(
             asset_url, normalize_text(caption), normalize_text(alt_text)
         )
         finished = now_iso()
+
+        warnings = [
+            {
+                "code": "MOCK_ENDPOINT",
+                "severity": "info",
+                "message": "Respuesta generada por el endpoint mock de AG-PUB; no se llamó a Instagram.",
+            }
+        ]
+        if requested_modo == "real":
+            warnings.append(
+                {
+                    "code": "MOCK_FORCED_DRY_RUN",
+                    "severity": "warning",
+                    "message": "El mock no publica: aunque se solicitó modo=real, la respuesta es SIMULADO.",
+                }
+            )
 
         mock_response = {
             "contract_version": settings.contract_version,
@@ -192,10 +208,10 @@ def create_app(
                 "publicacion": {
                     "publication_id": "PUB-MOCK-0001",
                     "estado": "SIMULADO",
-                    "instagram_media_id": "17890000000000000",
-                    "permalink": "https://www.instagram.com/p/MOCK_POST_123/",
+                    "instagram_media_id": None,
+                    "permalink": None,
                     "timestamp": finished,
-                    "modo": modo if modo in {"real", "dry_run"} else "dry_run",
+                    "modo": "dry_run",
                     "approval_id": approval_id,
                     "content_hash": content_hash,
                     "asset_url": asset_url,
@@ -206,20 +222,16 @@ def create_app(
             "data_sources": [
                 {"source": "ag_pub.mock", "ref": approval_id},
             ],
-            "warnings": [
-                {
-                    "code": "MOCK_ENDPOINT",
-                    "severity": "info",
-                    "message": "Respuesta generada por el endpoint mock de AG-PUB.",
-                }
-            ],
+            "warnings": warnings,
             "error": None,
             "started_at": started,
             "finished_at": finished,
             "meta": {
                 "run_id": "RUN-MOCK-0001",
                 "agent_version": settings.agent_version,
-                "mode": modo if modo in {"real", "dry_run"} else "dry_run",
+                "modo": "dry_run",
+                "modo_solicitado": requested_modo,
+                "mock": True,
                 "duration_ms": 12,
             },
         }
