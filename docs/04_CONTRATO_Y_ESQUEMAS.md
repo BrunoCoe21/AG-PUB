@@ -421,4 +421,7 @@ válida).
 | `contracts/approval.v1.schema.json` | Registro de aprobación |
 | `examples/request_dry_run.json` | Ejemplo listo para curl |
 | `examples/response_completed.json` | Respuesta real de `dry_run` |
+| `examples/response_needs_info.json` | Respuesta de faltantes (`missing_info`) |
+| `examples/response_failed.json` | Respuesta de error controlado |
+| `examples/response_mock.json` | Respuesta del endpoint mock |
 | `examples/approval_register.json` | Aprobación de ejemplo |

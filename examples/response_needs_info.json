@@ -1,0 +1,20 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-EJEMPLO-001",
+  "agent_id": "AG-PUB",
+  "status": "needs_info",
+  "output": {
+    "missing_info": [
+      "input.caption"
+    ]
+  },
+  "data_sources": [],
+  "warnings": [],
+  "error": null,
+  "started_at": "2026-12-06T14:06:20.269-04:00",
+  "finished_at": "2026-12-06T14:06:20.269-04:00",
+  "meta": {
+    "run_id": "RUN-20261206140620-B6584D44",
+    "agent_version": "1.0.0"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-EJEMPLO-001",
+  "agent_id": "AG-PUB",
+  "status": "failed",
+  "output": {},
+  "data_sources": [],
+  "warnings": [],
+  "error": {
+    "code": "DATA_NOT_FOUND",
+    "message": "No existe una aprobación registrada para approval_id. AG-PUB no publica sin evidencia de AG-AUD.",
+    "retryable": false,
+    "details": {
+      "reason": "approval_not_found",
+      "approval_id": "APR-NO-EXISTE",
+      "verify_mode": "local"
+    }
+  },
+  "started_at": "2026-12-06T14:06:20.285-04:00",
+  "finished_at": "2026-12-06T14:06:20.295-04:00",
+  "meta": {
+    "run_id": "RUN-20261206140620-EB83F164",
+    "agent_version": "1.0.0",
+    "modo": "dry_run",
+    "duration_ms": 9
+  }
+}

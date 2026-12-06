@@ -4,7 +4,10 @@
 |---|---|
 | `approval_register.json` | Cuerpo para `POST /v1/approvals` (registro local de AG-AUD) |
 | `request_dry_run.json` | Cuerpo para `POST /webhook/ag-pub/invoke` en modo `dry_run` |
-| `response_completed.json` | Respuesta real de referencia |
+| `response_completed.json` | Respuesta real de referencia para `completed` |
+| `response_needs_info.json` | Respuesta de referencia para `needs_info` (falta `input.caption`) |
+| `response_failed.json` | Respuesta de referencia para `failed` (`DATA_NOT_FOUND`) |
+| `response_mock.json` | Respuesta de `/webhook/ag-pub-mock/invoke` (siempre `SIMULADO`) |
 
 ## Importante sobre fechas y hash
 
@@ -43,7 +46,7 @@ defecto), regenere el ejemplo con `scripts/seed_demo.py` o actualice `approved_a
 python scripts/seed_demo.py
 
 # 2. Invocar
-python scripts/demo_invoke.py --mode dry_run
+python scripts/demo_invoke.py --modo dry_run
 ```
 
 Si usa `curl`, recuerde que `request_dry_run.json` depende de que `APR-DEMO-001` exista en

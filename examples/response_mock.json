@@ -1,0 +1,50 @@
+{
+  "contract_version": "1.0",
+  "execution_id": "EXE-EJEMPLO-001",
+  "agent_id": "AG-PUB",
+  "status": "completed",
+  "output": {
+    "publicacion": {
+      "publication_id": "PUB-MOCK-0001",
+      "estado": "SIMULADO",
+      "instagram_media_id": null,
+      "permalink": null,
+      "timestamp": "2026-12-06T14:06:20.303-04:00",
+      "modo": "dry_run",
+      "approval_id": "APR-NO-EXISTE",
+      "content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "asset_url": "https://cdn.example.com/promo.jpg",
+      "simulado": true,
+      "duration_ms": 12
+    }
+  },
+  "data_sources": [
+    {
+      "source": "ag_pub.mock",
+      "ref": "APR-NO-EXISTE"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "MOCK_ENDPOINT",
+      "severity": "info",
+      "message": "Respuesta generada por el endpoint mock de AG-PUB; no se llamó a Instagram."
+    },
+    {
+      "code": "MOCK_FORCED_DRY_RUN",
+      "severity": "warning",
+      "message": "El mock no publica: aunque se solicitó modo=real, la respuesta es SIMULADO."
+    }
+  ],
+  "error": null,
+  "started_at": "2026-12-06T14:06:20.303-04:00",
+  "finished_at": "2026-12-06T14:06:20.303-04:00",
+  "meta": {
+    "run_id": "RUN-MOCK-0001",
+    "agent_version": "1.0.0",
+    "modo": "dry_run",
+    "modo_solicitado": "real",
+    "mock": true,
+    "duration_ms": 12
+  }
+}
