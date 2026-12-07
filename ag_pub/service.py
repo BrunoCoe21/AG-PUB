@@ -60,7 +60,7 @@ class PublisherService:
         started_at = now_iso()
 
         try:
-            with get_conn(self.settings.database_path) as conn:
+            with get_conn(self.settings.database_path, database_url=self.settings.database_url) as conn:
                 return self._execute(conn, req, t0=t0, started_at=started_at)
         except AgentError as exc:
             # Fallo antes de poder abrir/usar la base de datos.
@@ -324,7 +324,9 @@ class PublisherService:
                     created_at=now_iso(),
                     metadata={"asset": media_info.to_dict()},
                 )
-            except sqlite3.IntegrityError as exc:
+            except Exception as exc:
+                if not isinstance(exc, sqlite3.IntegrityError) and type(exc).__name__ not in {"UniqueViolation", "IntegrityError"}:
+                    raise
                 # Backstop de concurrencia: el índice único impide dos
                 # publicaciones activas para la misma aprobación y modo.
                 raise AgentError(

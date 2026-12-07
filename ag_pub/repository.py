@@ -11,8 +11,14 @@ def _dumps(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, default=str, separators=(",", ":"))
 
 
-def _row(row: sqlite3.Row | None) -> dict[str, Any] | None:
+def _row(row: Any) -> dict[str, Any] | None:
     return dict(row) if row is not None else None
+
+
+def _exec(conn: Any, sql: str, params: tuple[Any, ...] = ()) -> Any:
+    if not isinstance(conn, sqlite3.Connection):
+        sql = sql.replace("?", "%s")
+    return conn.execute(sql, params)
 
 
 # ---------------------------------------------------------------------------
@@ -31,7 +37,7 @@ def create_run(
     received_at: str,
     idempotency_key: str | None = None,
 ) -> None:
-    conn.execute(
+    _exec(conn, 
         """
         INSERT INTO agent_runs (
             run_id, execution_id, iteration, step, business_profile_id, mode,
@@ -63,7 +69,7 @@ def finish_run(
     duration_ms: int,
     finished_at: str,
 ) -> None:
-    conn.execute(
+    _exec(conn, 
         """
         UPDATE agent_runs
            SET status = ?, response_json = ?, error_code = ?, warnings_json = ?,
@@ -83,11 +89,11 @@ def finish_run(
 
 
 def get_run(conn: sqlite3.Connection, run_id: str) -> dict[str, Any] | None:
-    return _row(conn.execute("SELECT * FROM agent_runs WHERE run_id = ?", (run_id,)).fetchone())
+    return _row(_exec(conn, "SELECT * FROM agent_runs WHERE run_id = ?", (run_id,)).fetchone())
 
 
 def set_run_idempotency(conn: sqlite3.Connection, run_id: str, key: str) -> None:
-    conn.execute(
+    _exec(conn, 
         "UPDATE agent_runs SET idempotency_key = ? WHERE run_id = ?",
         (key, run_id),
     )
@@ -98,7 +104,7 @@ def set_run_idempotency(conn: sqlite3.Connection, run_id: str, key: str) -> None
 # ---------------------------------------------------------------------------
 def get_approval(conn: sqlite3.Connection, approval_id: str) -> dict[str, Any] | None:
     return _row(
-        conn.execute("SELECT * FROM approvals WHERE approval_id = ?", (approval_id,)).fetchone()
+        _exec(conn, "SELECT * FROM approvals WHERE approval_id = ?", (approval_id,)).fetchone()
     )
 
 
@@ -108,7 +114,7 @@ def insert_approval(
     approval: dict[str, Any],
     registered_at: str,
 ) -> dict[str, Any]:
-    conn.execute(
+    _exec(conn, 
         """
         INSERT INTO approvals (
             approval_id, execution_id, business_profile_id, verdict, score,
@@ -146,7 +152,7 @@ def find_published_by_approval(
     conn: sqlite3.Connection, approval_id: str
 ) -> dict[str, Any] | None:
     return _row(
-        conn.execute(
+        _exec(conn, 
             "SELECT * FROM publications WHERE approval_id = ? AND estado = 'PUBLICADO' "
             "ORDER BY created_at DESC LIMIT 1",
             (approval_id,),
@@ -159,7 +165,7 @@ def find_publication_by_approval(
 ) -> dict[str, Any] | None:
     """Última publicación de una aprobación, en cualquier estado."""
     return _row(
-        conn.execute(
+        _exec(conn, 
             "SELECT * FROM publications WHERE approval_id = ? ORDER BY created_at DESC LIMIT 1",
             (approval_id,),
         ).fetchone()
@@ -170,7 +176,7 @@ def find_published_by_content(
     conn: sqlite3.Connection, business_profile_id: str, content_hash: str
 ) -> dict[str, Any] | None:
     return _row(
-        conn.execute(
+        _exec(conn, 
             "SELECT * FROM publications "
             "WHERE business_profile_id = ? AND content_hash = ? AND estado = 'PUBLICADO' "
             "ORDER BY created_at DESC LIMIT 1",
@@ -197,7 +203,7 @@ def create_publication(
     created_at: str,
     metadata: dict[str, Any] | None = None,
 ) -> None:
-    conn.execute(
+    _exec(conn, 
         """
         INSERT INTO publications (
             publication_id, run_id, execution_id, iteration, business_profile_id,
@@ -237,7 +243,7 @@ def update_publication_success(
     duration_ms: int,
     metadata: dict[str, Any] | None = None,
 ) -> None:
-    conn.execute(
+    _exec(conn, 
         """
         UPDATE publications
            SET estado = ?, instagram_container_id = ?, instagram_media_id = ?,
@@ -268,7 +274,7 @@ def update_publication_failure(
     duration_ms: int,
     metadata: dict[str, Any] | None = None,
 ) -> None:
-    conn.execute(
+    _exec(conn, 
         """
         UPDATE publications
            SET estado = 'FALLIDO', error_code = ?, error_message = ?,
@@ -293,7 +299,7 @@ def update_publication_uncertain(
     Se mantiene en ``EN_PROCESO`` a propósito: un reintento automático debe
     bloquearse hasta que un humano verifique Instagram (evita duplicados).
     """
-    conn.execute(
+    _exec(conn, 
         """
         UPDATE publications
            SET estado = 'EN_PROCESO', error_code = ?, error_message = ?,
@@ -306,7 +312,7 @@ def update_publication_uncertain(
 
 def get_publication(conn: sqlite3.Connection, publication_id: str) -> dict[str, Any] | None:
     return _row(
-        conn.execute(
+        _exec(conn, 
             "SELECT * FROM v_publication_evidence WHERE publication_id = ?",
             (publication_id,),
         ).fetchone()
@@ -330,7 +336,7 @@ def list_publications(
         params.append(estado)
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     params.append(max(1, min(limit, 200)))
-    rows = conn.execute(
+    rows = _exec(conn, 
         f"SELECT * FROM v_publication_evidence {where} ORDER BY created_at DESC LIMIT ?",
         params,
     ).fetchall()
@@ -360,7 +366,7 @@ def add_attempt(
     detail: dict[str, Any] | None = None,
 ) -> str:
     attempt_id = new_id("ATT")
-    conn.execute(
+    _exec(conn, 
         """
         INSERT INTO publication_attempts (
             attempt_id, run_id, publication_id, execution_id, stage, attempt_no,
@@ -397,7 +403,7 @@ def get_idempotency(
     conn: sqlite3.Connection, key: str
 ) -> dict[str, Any] | None:
     return _row(
-        conn.execute(
+        _exec(conn, 
             "SELECT * FROM idempotency_keys WHERE idempotency_key = ?",
             (key,),
         ).fetchone()
@@ -414,12 +420,19 @@ def save_idempotency(
     created_at: str,
     expires_at: str,
 ) -> None:
-    conn.execute(
+    _exec(
+        conn,
         """
-        INSERT OR REPLACE INTO idempotency_keys (
+        INSERT INTO idempotency_keys (
             idempotency_key, run_id, publication_id, response_json,
             created_at, expires_at
         ) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT (idempotency_key) DO UPDATE SET
+            run_id = EXCLUDED.run_id,
+            publication_id = EXCLUDED.publication_id,
+            response_json = EXCLUDED.response_json,
+            created_at = EXCLUDED.created_at,
+            expires_at = EXCLUDED.expires_at
         """,
         (key, run_id, publication_id, _dumps(response), created_at, expires_at),
     )
@@ -431,21 +444,21 @@ def save_idempotency(
 def get_execution_trace(conn: sqlite3.Connection, execution_id: str) -> dict[str, Any]:
     runs = [
         dict(r)
-        for r in conn.execute(
+        for r in _exec(conn, 
             "SELECT * FROM agent_runs WHERE execution_id = ? ORDER BY received_at",
             (execution_id,),
         ).fetchall()
     ]
     publications = [
         dict(r)
-        for r in conn.execute(
+        for r in _exec(conn, 
             "SELECT * FROM publications WHERE execution_id = ? ORDER BY created_at",
             (execution_id,),
         ).fetchall()
     ]
     attempts = [
         dict(r)
-        for r in conn.execute(
+        for r in _exec(conn, 
             "SELECT * FROM publication_attempts WHERE execution_id = ? ORDER BY started_at",
             (execution_id,),
         ).fetchall()

@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -34,6 +34,11 @@ class Settings(BaseSettings):
 
     # Persistencia
     database_path: Path = Path("./data/ag_pub.db")
+    database_url: str = Field(
+        default="",
+        repr=False,
+        validation_alias=AliasChoices("AG_PUB_DATABASE_URL", "DATABASE_URL"),
+    )
     admin_api_key: str = ""
 
     # Verificación de aprobaciones

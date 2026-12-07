@@ -67,7 +67,7 @@ def create_app(
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
-    init_db(settings.database_path)
+    init_db(settings.database_path, database_url=settings.database_url)
 
     media = media_inspector or HttpMediaInspector(settings)
     instagram = instagram_client or create_instagram_client(settings)
@@ -99,9 +99,9 @@ def create_app(
         db_ok = True
         db_error = None
         try:
-            with get_conn(settings.database_path) as conn:
+            with get_conn(settings.database_path, database_url=settings.database_url) as conn:
                 conn.execute("SELECT 1").fetchone()
-        except sqlite3.Error as exc:  # pragma: no cover
+        except Exception as exc:  # pragma: no cover
             db_ok = False
             db_error = type(exc).__name__
 
@@ -264,7 +264,7 @@ def create_app(
             )
 
         registered_at = now_iso()
-        with get_conn(settings.database_path) as conn:
+        with get_conn(settings.database_path, database_url=settings.database_url) as conn:
             existing = repository.get_approval(conn, record.approval_id)
             if existing is not None:
                 same = (
@@ -288,7 +288,7 @@ def create_app(
         "/v1/approvals/{approval_id}", tags=["admin"], dependencies=[Depends(require_admin)]
     )
     def get_approval(approval_id: str):
-        with get_conn(settings.database_path) as conn:
+        with get_conn(settings.database_path, database_url=settings.database_url) as conn:
             row = repository.get_approval(conn, approval_id)
         if row is None:
             raise HTTPException(status_code=404, detail="approval_id no encontrado")
@@ -300,7 +300,7 @@ def create_app(
         business_profile_id: str | None = None,
         estado: str | None = None,
     ):
-        with get_conn(settings.database_path) as conn:
+        with get_conn(settings.database_path, database_url=settings.database_url) as conn:
             return repository.list_publications(
                 conn,
                 limit=limit,
@@ -314,7 +314,7 @@ def create_app(
         dependencies=[Depends(require_admin)],
     )
     def get_publication(publication_id: str):
-        with get_conn(settings.database_path) as conn:
+        with get_conn(settings.database_path, database_url=settings.database_url) as conn:
             row = repository.get_publication(conn, publication_id)
         if row is None:
             raise HTTPException(status_code=404, detail="publication_id no encontrado")
@@ -324,7 +324,7 @@ def create_app(
         "/v1/executions/{execution_id}", tags=["admin"], dependencies=[Depends(require_admin)]
     )
     def get_execution(execution_id: str):
-        with get_conn(settings.database_path) as conn:
+        with get_conn(settings.database_path, database_url=settings.database_url) as conn:
             trace = repository.get_execution_trace(conn, execution_id)
         if not trace["runs"]:
             raise HTTPException(status_code=404, detail="execution_id sin registros")
@@ -448,7 +448,7 @@ def _record_rejected_request(
         iteration = body.get("iteration", 1)
         if not isinstance(iteration, int) or iteration < 1:
             iteration = 1
-        with get_conn(settings.database_path) as conn:
+        with get_conn(settings.database_path, database_url=settings.database_url) as conn:
             repository.create_run(
                 conn,
                 run_id=run_id,
