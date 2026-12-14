@@ -3,11 +3,10 @@
 Este documento cubre la **Fase 2.1**: contenerización y despliegue del agente en Render.
 El `Dockerfile` y `.dockerignore` ya están en la raíz del repositorio.
 
-> **Importante sobre la base de datos:** el código actual usa SQLite
-> (`AG_PUB_DATABASE_PATH`). Render en plan gratuito usa disco efímero, por lo que la base
-> se pierde en cada reinicio. Para una demo estable se debe completar la Fase 2.2
-> (Neon PostgreSQL) o usar un disco persistente. `DATABASE_URL` todavía **no** es leída
-> por el código; no la configures esperando que funcione.
+> **Importante sobre la base de datos:** el código soporta SQLite y PostgreSQL/Neon.
+> Si `DATABASE_URL` está configurada, tiene prioridad; si no, usa
+> `AG_PUB_DATABASE_PATH` (SQLite). Render en plan gratuito usa disco efímero, por lo que
+> SQLite pierde los datos en cada reinicio. Para una demo estable use Neon.
 
 ---
 
@@ -87,7 +86,8 @@ En **Environment → Environment Variables**, agregar:
 |---|---|---|
 | `AG_PUB_ENV` | `production` | No |
 | `AG_PUB_LOG_LEVEL` | `INFO` | No |
-| `AG_PUB_DATABASE_PATH` | `/app/data/ag_pub.db` | No |
+| `DATABASE_URL` | `postgresql://...?sslmode=require` (Neon) | **Sí** |
+| `AG_PUB_DATABASE_PATH` | `/app/data/ag_pub.db` (solo si no hay `DATABASE_URL`) | No |
 | `AG_PUB_ADMIN_API_KEY` | cadena larga aleatoria | **Sí** |
 | `AG_PUB_APPROVAL_VERIFY_MODE` | `local` | No |
 | `AG_PUB_IG_USER_ID` | ID de Instagram | No |
@@ -96,9 +96,9 @@ En **Environment → Environment Variables**, agregar:
 | `AG_PUB_DUPLICATE_CONTENT_POLICY` | `warn` | No |
 | `AG_PUB_AI_PREFLIGHT_ENABLED` | `false` | No |
 
-> Los nombres actuales del código son `AG_PUB_*`. La propuesta del grupo de usar
-> `DATABASE_URL`, `IG_USER_ID`, etc. requiere la Fase 2.3 (alias en `config.py`).
-> No mezclar ambos conjuntos sin hacer ese cambio.
+> El código acepta `DATABASE_URL` (o `AG_PUB_DATABASE_URL`) y las variables `AG_PUB_*`.
+> La propuesta del grupo de usar también `IG_USER_ID`, `IG_ACCESS_TOKEN`, etc. requiere
+> la Fase 2.3 (alias en `config.py`). No mezclar ambos conjuntos sin hacer ese cambio.
 
 `PORT` lo inyecta Render automáticamente; el `Dockerfile` ya usa `${PORT:-8000}`.
 
@@ -147,9 +147,9 @@ Código esperado: `200`.
 
 ## 6. Limitaciones actuales
 
-- **SQLite efímero:** las aprobaciones y publicaciones se pierden al reiniciar el
-  servicio gratuito.
-- **Sin base externa:** Neon/PostgreSQL es la Fase 2.2.
+- **SQLite efímero:** si no usa `DATABASE_URL`, las aprobaciones y publicaciones se
+  pierden al reiniciar el servicio gratuito.
+- **Neon:** el soporte está implementado, pero debe verificarse `/health` con `db: ok`.
 - **Sin token de Instagram:** el mock funciona, pero `modo=real` falla hasta configurar
   las variables de Meta.
 - **Registro de aprobaciones:** en Render no se ejecuta `seed_demo.py`; hay que usar

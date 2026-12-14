@@ -258,6 +258,7 @@ Siga **`docs/07_GUIA_INSTAGRAM_META.md`**:
 | [`docs/09_TAREAS_POR_PARTE.md`](docs/09_TAREAS_POR_PARTE.md) | Checklist de construcción por partes y orden de estudio |
 | [`docs/10_ACUERDOS_INTEGRACION.md`](docs/10_ACUERDOS_INTEGRACION.md) | Rutas, `modo`, hash oficial, asset URL y flujo de aprobación |
 | [`docs/11_DESPLIEGUE_RENDER.md`](docs/11_DESPLIEGUE_RENDER.md) | Dockerfile, Render, variables de entorno y limitaciones de SQLite |
+| [`docs/12_GUIA_DEMO_CORREGIDA.md`](docs/12_GUIA_DEMO_CORREGIDA.md) | Guía de demo corregida, probada en local y lista para Render |
 | [`PLAN_TRABAJO.md`](PLAN_TRABAJO.md) | Fases, tareas, roles, entregables y riesgos |
 
 ---
